@@ -28,7 +28,7 @@ def water():
     percent = min(round(total / goal * 100), 100)
 
     return render_template(
-        "water.html", entries=entries, total=total, goal=goal, percent=percent
+        "water/index.html", entries=entries, total=total, goal=goal, percent=percent
     )
 
 
