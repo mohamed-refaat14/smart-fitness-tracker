@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Water{% endblock %}
+
+{% block content %}
+<h1>Today's water</h1>
+
+<p class="big">{{ total }} / {{ goal }} ml ({{ percent }}%)</p>
+<div class="bar"><div class="fill" style="width: {{ percent }}%"></div></div>
+{% if total >= goal %}
+  <p class="success-text">Goal reached!</p>
+{% endif %}
+
+<h2>Add water</h2>
+<div class="row">
+  {% for ml in [250, 500] %}
+  <form method="post" action="{{ url_for('water.add_water') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="amount" value="{{ ml }}">
+    <button type="submit">+{{ ml }} ml</button>
+  </form>
+  {% endfor %}
+</div>
+
+<form method="post" action="{{ url_for('water.add_water') }}" class="row">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="number" name="amount" min="1" placeholder="Custom amount (ml)" required>
+  <button type="submit">Add</button>
+</form>
+
+<h2>Daily goal</h2>
+<form method="post" action="{{ url_for('water.set_goal') }}" class="row">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="number" name="goal" value="{{ goal }}" min="500" max="10000" required>
+  <button type="submit">Save goal</button>
+</form>
+
+<h2>Today's entries</h2>
+{% if entries %}
+<ul class="entries">
+  {% for e in entries %}
+  <li>
+    <span>{{ e.amount_ml }} ml at {{ e.created_at.strftime('%H:%M') }}</span>
+    <form method="post" action="{{ url_for('water.delete_water', entry_id=e.id) }}"
+          onsubmit="return confirm('Delete this entry?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="danger">Delete</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No water logged today.</p>
+{% endif %}
+{% endblock %}
