@@ -52,3 +52,29 @@ def delete_routine(routine_id):
     db.session.commit()
     flash("Routine deleted.", "success")
     return redirect(url_for("routine.routines"))
+
+@routine_bp.route("/routines/<int:routine_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_routine(routine_id):
+    entry = db.session.get(Routine, routine_id)
+    if entry is None or entry.user_id != current_user.id:
+        abort(404)
+
+    if request.method == "GET":
+        return render_template("routine/edit.html", entry=entry)
+
+    name = request.form.get("name", "").strip()
+    instructions = request.form.get("instructions", "").strip()
+
+    if not name:
+        flash("Please enter the routine name.", "error")
+    elif not instructions:
+        flash("Please enter the routine instructions.", "error")
+    else:
+        entry.name = name
+        entry.instructions = instructions
+        db.session.commit()
+        flash("Routine updated.", "success")
+        return redirect(url_for("routine.routines"))
+
+    return redirect(url_for("routine.edit_routine", routine_id=entry.id))
