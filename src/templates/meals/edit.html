@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Edit meal{% endblock %}
+
+{% block content %}
+<h1>Edit meal</h1>
+<p>
+  Recorded: {{ meal.date_time.strftime("%Y-%m-%d %H:%M") }}
+</p>
+
+<form method="post">
+  {{ form.hidden_tag() }}
+
+  {% for field in [
+    form.name,
+    form.meal_type,
+    form.calories,
+    form.protein,
+    form.carbohydrates,
+    form.fat
+  ] %}
+    <div>
+      {{ field.label }}
+      {{ field() }}
+
+      {% for error in field.errors %}
+        <p class="flash error">{{ error }}</p>
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  <button type="submit">Save changes</button>
+  <a href="{{ url_for('nutrition.meals') }}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Use saved food{% endblock %}
+
+{% block content %}
+<h1>Log a meal from saved food</h1>
+<p>{{ food.name }} · {{ food.serving }}</p>
+<p>Review the values and choose a meal type before saving.</p>
+
+<form method="post">
+  {{ form.hidden_tag() }}
+
+  {% for field in [
+    form.name,
+    form.meal_type,
+    form.calories,
+    form.protein,
+    form.carbohydrates,
+    form.fat
+  ] %}
+    <div>
+      {{ field.label }}
+      {{ field() }}
+
+      {% for error in field.errors %}
+        <p class="flash error">{{ error }}</p>
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  <p>Leave unknown macros blank.</p>
+  <button type="submit">Save meal</button>
+  <a href="{{ url_for('nutrition.saved_foods') }}">Cancel</a>
+</form>
+{% endblock %}

@@ -25,9 +25,12 @@ def create_app():
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Please log in first."
 
+    # models (kol wa7ad yab2a y7ot imports bta3to hena)
     from src.models.user import User
     from src.models.water import WaterEntry
     from src.models.nutrition import MealEntry, SavedFood
+    from src.models.exercise import Exercise
+    from src.models.routine import Routine
     from src.models.weight import WeightEntry
 
     @login_manager.user_loader
@@ -38,6 +41,8 @@ def create_app():
     from src.controllers.profile import profile_bp
     from src.controllers.water import water_bp
     from src.controllers.nutrition import nutrition_bp
+    from src.controllers.exercise import exercise_bp
+    from src.controllers.routine import routine_bp
     from src.controllers.goals import goals_bp
     from src.controllers.weight import weight_bp
     from src.controllers.dashboard import dashboard_bp
@@ -46,6 +51,8 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(water_bp)
+    app.register_blueprint(exercise_bp)
+    app.register_blueprint(routine_bp)
     app.register_blueprint(goals_bp)
     app.register_blueprint(weight_bp)
     app.register_blueprint(dashboard_bp)
