@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Saved foods{% endblock %}
+
+{% block content %}
+<h1>{{ "Edit saved food" if editing else "Saved foods" }}</h1>
+<p>Enter nutrition values for one serving. Saving food does not log a meal.</p>
+
+<form method="post">
+  {{ form.hidden_tag() }}
+
+  {% for field in [
+    form.name,
+    form.serving,
+    form.calories,
+    form.protein,
+    form.carbohydrates,
+    form.fat
+  ] %}
+    <div>
+      {{ field.label }}
+      {{ field() }}
+
+      {% for error in field.errors %}
+        <p class="flash error">{{ error }}</p>
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  <p>Leave unknown macros blank.</p>
+  <button type="submit">
+    {{ "Save changes" if editing else "Save food" }}
+  </button>
+
+  {% if editing %}
+    <a href="{{ url_for('nutrition.saved_foods') }}">Cancel</a>
+  {% endif %}
+</form>
+
+{% if not editing %}
+  <h2>Your saved foods</h2>
+
+  {% for food in foods %}
+    <article>
+      <h3>{{ food.name }}</h3>
+      <p>{{ food.serving }} · {{ food.calories }} kcal</p>
+
+      <p>
+        Protein: {{ food.protein if food.protein is not none else "Unknown" }}
+        · Carbs: {{ food.carbohydrates if food.carbohydrates is not none else "Unknown" }}
+        · Fat: {{ food.fat if food.fat is not none else "Unknown" }}
+        — grams
+      </p>
+      <a href="{{ url_for('nutrition.meal_from_food', food_id=food.food_id) }}">
+        Use as meal
+        </a>
+      <a href="{{ url_for('nutrition.edit_food', food_id=food.food_id) }}">
+        Edit
+      </a>
+
+      <form
+        method="post"
+        action="{{ url_for('nutrition.delete_food', food_id=food.food_id) }}"
+        onsubmit="return confirm('Delete this saved food?');"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Delete</button>
+      </form>
+    </article>
+  {% else %}
+    <p>No saved foods yet.</p>
+  {% endfor %}
+{% endif %}
+{% endblock %}
