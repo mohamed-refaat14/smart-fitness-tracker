@@ -20,7 +20,8 @@ def create_app():
     # models (kol wa7ad yab2a yada5al el imports bat3to hena)
     from src.models.user import User
     from src.models.water import WaterEntry
-
+    from src.models.nutrition import MealEntry, SavedFood
+    
     @login_manager.user_loader
     def load_user(user_id):
         return db.session.get(User, int(user_id))
@@ -29,6 +30,8 @@ def create_app():
     from src.controllers.auth import auth_bp
     from src.controllers.profile import profile_bp
     from src.controllers.water import water_bp
+    from src.controllers.nutrition import nutrition_bp
+    app.register_blueprint(nutrition_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(water_bp)

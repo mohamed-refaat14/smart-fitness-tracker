@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Meals{% endblock %}
+
+{% block content %}
+<h1>Meals</h1>
+<p>New meals are recorded for today using Cairo time.</p>
+
+<form method="post" action="{{ url_for('nutrition.meals') }}">
+  {{ form.hidden_tag() }}
+
+  {% for field in [
+    form.name,
+    form.meal_type,
+    form.calories,
+    form.protein,
+    form.carbohydrates,
+    form.fat
+  ] %}
+    <div>
+      {{ field.label }}
+      {{ field() }}
+
+      {% for error in field.errors %}
+        <p class="flash error">{{ error }}</p>
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  <p>Macros are optional. Leave unknown values blank.</p>
+  <button type="submit">Save meal</button>
+</form>
+
+<h2>Your meal history</h2>
+
+{% for meal in entries %}
+  <article>
+    <h3>{{ meal.name }}</h3>
+    <p>
+      {{ meal.date_time.strftime("%Y-%m-%d %H:%M") }}
+      · {{ meal.meal_type }}
+      · {{ meal.calories }} kcal
+    </p>
+
+    <p>
+      Protein: {{ meal.protein if meal.protein is not none else "Unknown" }}
+      · Carbs: {{ meal.carbohydrates if meal.carbohydrates is not none else "Unknown" }}
+      · Fat: {{ meal.fat if meal.fat is not none else "Unknown" }}
+      — grams
+    </p>
+
+    {% if meal.is_incomplete() %}
+      <p>Incomplete macro information</p>
+    {% endif %}
+  </article>
+{% else %}
+  <p>No meals logged yet.</p>
+{% endfor %}
+{% endblock %}
