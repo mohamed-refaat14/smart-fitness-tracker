@@ -13,6 +13,7 @@
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('profile.profile') }}">Profile</a>
         <a href="{{ url_for('water.water') }}">Water</a>
+        <a href="{{ url_for('exercise.exercises') }}">Exercises</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="link">Log out</button>

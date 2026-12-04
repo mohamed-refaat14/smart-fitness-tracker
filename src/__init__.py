@@ -20,6 +20,7 @@ def create_app():
     # models (kol wa7ad yab2a yada5al el imports bat3to hena)
     from src.models.user import User
     from src.models.water import WaterEntry
+    from src.models.exercise import Exercise
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -29,9 +30,11 @@ def create_app():
     from src.controllers.auth import auth_bp
     from src.controllers.profile import profile_bp
     from src.controllers.water import water_bp
+    from src.controllers.exercise import exercise_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(water_bp)
+    app.register_blueprint(exercise_bp)
 
     with app.app_context():
         db.create_all()
