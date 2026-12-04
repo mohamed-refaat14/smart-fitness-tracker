@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
 from flask_login import login_required, current_user
 
 from src import db
@@ -39,4 +39,16 @@ def add_routine():
         db.session.commit()
         flash("Routine added.", "success")
 
+    return redirect(url_for("routine.routines"))
+
+
+@routine_bp.route("/routines/<int:routine_id>/delete", methods=["POST"])
+@login_required
+def delete_routine(routine_id):
+    entry = db.session.get(Routine, routine_id)
+    if entry is None or entry.user_id != current_user.id:
+        abort(404)
+    db.session.delete(entry)
+    db.session.commit()
+    flash("Routine deleted.", "success")
     return redirect(url_for("routine.routines"))

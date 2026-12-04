@@ -19,6 +19,11 @@
   <li>
     <strong>{{ r.name }}</strong>
     <p>{{ r.instructions }}</p>
+    <form method="post" action="{{ url_for('routine.delete_routine', routine_id=r.id) }}"
+          onsubmit="return confirm('Delete this routine?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="danger">Delete</button>
+    </form>
   </li>
   {% endfor %}
 </ul>
