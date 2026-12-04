@@ -73,3 +73,45 @@ def delete_exercise(entry_id):
     db.session.commit()
     flash("Exercise deleted.", "success")
     return redirect(url_for("exercise.exercises"))
+
+@exercise_bp.route("/exercises/<int:entry_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_exercise(entry_id):
+    entry = db.session.get(Exercise, entry_id)
+    if entry is None or entry.user_id != current_user.id:
+        abort(404)
+
+    if request.method == "GET":
+        return render_template("exercise/edit.html", entry=entry)
+
+    name = request.form.get("name", "").strip()
+    try:
+        duration = int(request.form.get("duration", ""))
+    except ValueError:
+        flash("Duration must be a whole number.", "error")
+        return redirect(url_for("exercise.edit_exercise", entry_id=entry.id))
+
+    calories_text = request.form.get("calories", "").strip()
+    calories = None
+    if calories_text:
+        try:
+            calories = int(calories_text)
+        except ValueError:
+            flash("Calories must be a whole number.", "error")
+            return redirect(url_for("exercise.edit_exercise", entry_id=entry.id))
+
+    if not name:
+        flash("Please enter the exercise name.", "error")
+    elif duration <= 0 or duration > MAX_DURATION_MIN:
+        flash(f"Duration must be between 1 and {MAX_DURATION_MIN} minutes.", "error")
+    elif calories is not None and (calories < 0 or calories > MAX_CALORIES):
+        flash(f"Calories must be between 0 and {MAX_CALORIES}.", "error")
+    else:
+        entry.name = name
+        entry.duration_min = duration
+        entry.calories = calories
+        db.session.commit()
+        flash("Exercise updated.", "success")
+        return redirect(url_for("exercise.exercises"))
+
+    return redirect(url_for("exercise.edit_exercise", entry_id=entry.id))

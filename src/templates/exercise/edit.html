@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Edit exercise{% endblock %}
+
+{% block content %}
+<h1>Edit exercise</h1>
+<form method="post" action="{{ url_for('exercise.edit_exercise', entry_id=entry.id) }}" class="row">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="text" name="name" value="{{ entry.name }}" maxlength="100" required>
+  <input type="number" name="duration" value="{{ entry.duration_min }}" min="1" required>
+  <input type="number" name="calories" value="{{ entry.calories if entry.calories is not none else '' }}" min="0">
+  <button type="submit">Save</button>
+  <a href="{{ url_for('exercise.exercises') }}">Cancel</a>
+</form>
+{% endblock %}

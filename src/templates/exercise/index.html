@@ -19,6 +19,7 @@
   {% for e in entries %}
   <li>
     <span>{{ e.entry_date.strftime('%Y-%m-%d') }}: {{ e.name }}, {{ e.duration_min }} min{% if e.calories is not none %}, {{ e.calories }} kcal{% endif %}</span>
+    <a href="{{ url_for('exercise.edit_exercise', entry_id=e.id) }}">Edit</a>
     <form method="post" action="{{ url_for('exercise.delete_exercise', entry_id=e.id) }}"
           onsubmit="return confirm('Delete this exercise?');">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
