@@ -36,6 +36,7 @@
 {% for meal in entries %}
   <article>
     <h3>{{ meal.name }}</h3>
+
     <p>
       {{ meal.date_time.strftime("%Y-%m-%d %H:%M") }}
       · {{ meal.meal_type }}
@@ -52,6 +53,19 @@
     {% if meal.is_incomplete() %}
       <p>Incomplete macro information</p>
     {% endif %}
+
+    <a href="{{ url_for('nutrition.edit_meal', meal_id=meal.meal_id) }}">
+      Edit
+    </a>
+
+    <form
+      method="post"
+      action="{{ url_for('nutrition.delete_meal', meal_id=meal.meal_id) }}"
+      onsubmit="return confirm('Delete this meal?');"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Delete</button>
+    </form>
   </article>
 {% else %}
   <p>No meals logged yet.</p>
