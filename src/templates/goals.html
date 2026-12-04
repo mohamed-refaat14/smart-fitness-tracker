@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Goals{% endblock %}
+
+{% block content %}
+
+<h1>My Health Goals</h1>
+
+<form method="POST" action="{{ url_for('goals.goals') }}">
+
+    {{ form.hidden_tag() }}
+
+    <div>
+        {{ form.calorie_goal.label }}
+        {{ form.calorie_goal(placeholder="Daily calories") }}
+        {% for error in form.calorie_goal.errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+
+    <div>
+        {{ form.protein_goal.label }}
+        {{ form.protein_goal(placeholder="Protein in grams") }}
+        {% for error in form.protein_goal.errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+
+    <div>
+        {{ form.carbohydrate_goal.label }}
+        {{ form.carbohydrate_goal(placeholder="Carbohydrates in grams") }}
+        {% for error in form.carbohydrate_goal.errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+
+    <div>
+        {{ form.fat_goal.label }}
+        {{ form.fat_goal(placeholder="Fat in grams") }}
+        {% for error in form.fat_goal.errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+
+    <div>
+        {{ form.target_weight.label }}
+        {{ form.target_weight(placeholder="Target weight in kg") }}
+        {% for error in form.target_weight.errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+
+    <button type="submit">Save Goals</button>
+
+</form>
+
+{% endblock %}

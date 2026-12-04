@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<h1>My Daily Dashboard</h1>
+
+<h2>Nutrition Summary</h2>
+
+<div>
+    <h3>Calories</h3>
+    <p>{{ calories }} / {{ calorie_goal if calorie_goal else "Not set" }} kcal</p>
+    {% if calorie_percent is not none %}
+        <progress value="{{ calorie_percent }}" max="100"></progress>
+        <p>{{ calorie_percent }}%</p>
+    {% endif %}
+</div>
+
+<div>
+    <h3>Protein</h3>
+    <p>
+        {% if protein is not none %}
+            {{ protein }} g / {{ protein_goal if protein_goal else "Not set" }} g
+        {% else %}
+            Incomplete meal data
+        {% endif %}
+    </p>
+    {% if protein_percent is not none %}
+        <progress value="{{ protein_percent }}" max="100"></progress>
+        <p>{{ protein_percent }}%</p>
+    {% endif %}
+</div>
+
+<div>
+    <h3>Carbohydrates</h3>
+    <p>
+        {% if carbohydrates is not none %}
+            {{ carbohydrates }} g / {{ carbohydrate_goal if carbohydrate_goal else "Not set" }} g
+        {% else %}
+            Incomplete meal data
+        {% endif %}
+    </p>
+    {% if carbs_percent is not none %}
+        <progress value="{{ carbs_percent }}" max="100"></progress>
+        <p>{{ carbs_percent }}%</p>
+    {% endif %}
+</div>
+
+<div>
+    <h3>Fat</h3>
+    <p>
+        {% if fat is not none %}
+            {{ fat }} g / {{ fat_goal if fat_goal else "Not set" }} g
+        {% else %}
+            Incomplete meal data
+        {% endif %}
+    </p>
+    {% if fat_percent is not none %}
+        <progress value="{{ fat_percent }}" max="100"></progress>
+        <p>{{ fat_percent }}%</p>
+    {% endif %}
+</div>
+
+<hr>
+
+<h2>Water Summary</h2>
+
+<p>{{ water_total }} / {{ water_goal }} ml</p>
+
+{% if water_percent is not none %}
+    <progress value="{{ water_percent }}" max="100"></progress>
+    <p>{{ water_percent }}%</p>
+{% endif %}
+
+<hr>
+
+<a href="{{ url_for('nutrition.meals') }}">Manage Meals</a>
+<br>
+<a href="{{ url_for('water.water') }}">Manage Water</a>
+<br>
+<a href="{{ url_for('goals.goals') }}">Manage Goals</a>
+
+{% endblock %}
