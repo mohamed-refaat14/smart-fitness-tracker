@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Routines{% endblock %}
+
+{% block content %}
+<h1>My routines</h1>
+
+<h2>Add a routine</h2>
+<form method="post" action="{{ url_for('routine.add_routine') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="text" name="name" placeholder="Routine name" maxlength="100" required>
+  <textarea name="instructions" placeholder="Instructions" rows="5" required></textarea>
+  <button type="submit">Add</button>
+</form>
+
+<h2>My saved routines</h2>
+{% if entries %}
+<ul class="entries">
+  {% for r in entries %}
+  <li>
+    <strong>{{ r.name }}</strong>
+    <p>{{ r.instructions }}</p>
+    <a href="{{ url_for('routine.edit_routine', routine_id=r.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('routine.delete_routine', routine_id=r.id) }}"
+          onsubmit="return confirm('Delete this routine?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="danger">Delete</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No routines yet.</p>
+{% endif %}
+{% endblock %}

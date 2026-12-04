@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Edit routine{% endblock %}
+
+{% block content %}
+<h1>Edit routine</h1>
+
+<form method="post" action="{{ url_for('routine.edit_routine', routine_id=entry.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="text" name="name" value="{{ entry.name }}" maxlength="100" required>
+  <textarea name="instructions" rows="5" required>{{ entry.instructions }}</textarea>
+  <button type="submit">Save</button>
+  <a href="{{ url_for('routine.routines') }}">Cancel</a>
+</form>
+{% endblock %}
