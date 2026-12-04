@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block title %}Weight Progress{% endblock %}
+
+{% block content %}
+
+<h1>Weight Progress</h1>
+
+<h2>My Progress</h2>
+
+{% if current_weight is not none %}
+    <div>
+        <p>Starting Weight: {{ starting_weight }} kg</p>
+        <p>Current Weight: {{ current_weight }} kg</p>
+
+        {% if target_weight is not none %}
+            <p>Target Weight: {{ target_weight }} kg</p>
+            <p>Remaining Weight: {{ remaining_weight|round(1) }} kg</p>
+
+            <h3>Progress: {{ progress_percent|round(1) }}%</h3>
+
+            <progress value="{{ progress_percent }}" max="100"></progress>
+        {% else %}
+            <p>You have not set a target weight yet.</p>
+            <a href="{{ url_for('goals.goals') }}">Set My Target Weight</a>
+        {% endif %}
+    </div>
+{% else %}
+    <p>No weight records available yet.</p>
+    <a href="{{ url_for('weight.weight') }}">Record Your Weight</a>
+{% endif %}
+
+<hr>
+
+<h2>Weight History</h2>
+
+{% if entries %}
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Weight (kg)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for entry in entries %}
+                <tr>
+                    <td>{{ entry.entry_date }}</td>
+                    <td>{{ entry.weight }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No weight history available.</p>
+{% endif %}
+
+<a href="{{ url_for('weight.weight') }}">Manage My Weight Records</a>
+
+{% endblock %}

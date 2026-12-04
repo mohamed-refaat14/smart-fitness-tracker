@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,15 +10,22 @@
 <body>
   <nav>
     <a class="brand" href="/">Fitness Tracker</a>
+
     <div class="links">
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('profile.profile') }}">Profile</a>
         <a href="{{ url_for('water.water') }}">Water</a>
         <a href="{{ url_for('nutrition.meals') }}">Meals</a>
+        <a href="{{ url_for('goals.goals') }}">My Goals</a>
+        <a href="{{ url_for('weight.weight') }}">Weight</a>
+        <a href="{{ url_for('weight.weight_progress') }}">Weight Progress</a>
+        <a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a>
+
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="link">Log out</button>
         </form>
+
       {% else %}
         <a href="{{ url_for('auth.login') }}">Log in</a>
         <a href="{{ url_for('auth.register') }}">Register</a>
