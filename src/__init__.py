@@ -23,6 +23,8 @@ def create_app():
     from src.models.exercise import Exercise
     from src.models.routine import Routine
 
+    from src.models.nutrition import MealEntry, SavedFood
+    
     @login_manager.user_loader
     def load_user(user_id):
         return db.session.get(User, int(user_id))
@@ -34,6 +36,8 @@ def create_app():
     from src.controllers.exercise import exercise_bp
     from src.controllers.routine import routine_bp
     
+    from src.controllers.nutrition import nutrition_bp
+    app.register_blueprint(nutrition_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(water_bp)
