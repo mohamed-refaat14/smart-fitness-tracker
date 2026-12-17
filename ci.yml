@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run test suite
+        run: uv run pytest -q
+
+  docker:
+    name: Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t smart-fitness-tracker .
+
+      - name: Smoke test container
+        run: |
+          docker run -d --name app -p 5000:5000 smart-fitness-tracker
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5000/login > /dev/null; then
+              echo "container is serving /login"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "container did not come up"
+          docker logs app
+          exit 1
