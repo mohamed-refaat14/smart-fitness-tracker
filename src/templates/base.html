@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -122,7 +123,6 @@
 </aside>
 <label class="s-scrim" for="snav-toggle" aria-hidden="true"></label>
 
-
 <nav class="s-bottom">
   <a class="s-tab {% if ep == 'dashboard.dashboard' %}active{% endif %}" href="{{ url_for('dashboard.dashboard') }}">
     <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
@@ -157,5 +157,8 @@
     {% block content %}{% endblock %}
   </main>
 </div>
+
+
+
 </body>
 </html>

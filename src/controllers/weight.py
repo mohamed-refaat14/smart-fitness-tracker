@@ -131,6 +131,16 @@ def weight_progress():
 
             progress_percent = max(0, min(100, progress_percent))
 
+    chart_labels = [
+        entry.entry_date.strftime("%Y-%m-%d")
+        for entry in entries
+    ]
+
+    chart_weights = [
+        entry.weight
+        for entry in entries
+    ]
+
     return render_template(
         "weight_progress.html",
         entries=entries,
@@ -138,5 +148,7 @@ def weight_progress():
         starting_weight=starting_weight,
         target_weight=target_weight,
         remaining_weight=remaining_weight,
-        progress_percent=progress_percent
+        progress_percent=progress_percent,
+        chart_labels=chart_labels,
+        chart_weights=chart_weights
     )
