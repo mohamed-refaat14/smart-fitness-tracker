@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Exercise progress{% endblock %}
+
+{% block content %}
+<h1>Exercise progress</h1>
+<p>Number of exercise records on each of the last seven days, using Cairo dates.</p>
+
+<div style="position: relative; height: 300px; width: 100%;">
+  <canvas id="exercise-chart" aria-label="Seven-day exercise chart">
+    See the daily counts below.
+  </canvas>
+</div>
+
+<h2>Daily counts</h2>
+<ul>
+  {% for row in rows %}
+    <li>{{ row.date }}: {{ row.count }}</li>
+  {% endfor %}
+</ul>
+
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script>
+  const rows = {{ rows | tojson }};
+
+  new Chart(document.getElementById("exercise-chart"), {
+    type: "bar",
+    data: {
+      labels: rows.map(row => row.date),
+      datasets: [{
+        label: "Exercises",
+        data: rows.map(row => row.count),
+        backgroundColor: "#2563eb"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { precision: 0 }
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}
