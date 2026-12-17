@@ -1,0 +1,244 @@
+/* ============================================================
+   Unified dark theme for every logged-in page.
+   Loaded last in base.html so it overrides style.css,
+   nutrition.css and exercise.css. Matches dashboard/water.
+   ============================================================ */
+
+:root{
+  --t-bg:#0E0E10;
+  --t-card:rgba(255,255,255,.06);
+  --t-card-2:rgba(255,255,255,.04);
+  --t-line:rgba(255,255,255,.12);
+  --t-line-soft:rgba(255,255,255,.07);
+  --t-txt:#FFFFFF;
+  --t-muted:rgba(255,255,255,.55);
+  --t-accent:#ff8a4c;
+  --t-accent-2:#e8442a;
+  --t-ring:rgba(255,255,255,.10);
+}
+
+/* ---------- page shell ---------- */
+body:not(.dashboard-page):not(.water-page){
+  background:
+    radial-gradient(circle at 20% 15%, #2c2d33 0%, transparent 45%),
+    radial-gradient(circle at 80% 85%, #1e1f24 0%, transparent 50%),
+    repeating-linear-gradient(115deg, #0e0e10 0 40px, #151518 40px 80px);
+  background-attachment:fixed;
+  background-color:#0E0E10;
+  color:var(--t-txt);
+  color-scheme:dark;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+body:not(.dashboard-page):not(.water-page) h1,
+body:not(.dashboard-page):not(.water-page) h2,
+body:not(.dashboard-page):not(.water-page) h3,
+body:not(.dashboard-page):not(.water-page) strong{ color:var(--t-txt); }
+
+body:not(.dashboard-page):not(.water-page) h1{
+  font-size:34px;letter-spacing:-.03em;font-weight:700;margin:0 0 6px;
+}
+body:not(.dashboard-page):not(.water-page) h2{
+  font-size:21px;letter-spacing:-.02em;font-weight:700;
+}
+body:not(.dashboard-page):not(.water-page) h3{ font-size:16px;letter-spacing:-.01em; }
+
+/* ---------- layout ---------- */
+main:has(.nutrition){
+  max-width:1260px;margin:30px auto 64px;padding:0 24px;
+}
+main:not(:has(.nutrition)){
+  max-width:760px;margin:34px auto 64px;padding:28px 30px;
+  background:var(--t-card);border:1px solid var(--t-line);border-radius:24px;
+  backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+@media (max-width:780px){
+  main:not(:has(.nutrition)){margin:18px 14px 40px;padding:20px 18px;border-radius:18px}
+  main:has(.nutrition){padding:0 14px;margin:20px auto 40px}
+}
+
+/* ---------- cards & surfaces ---------- */
+.card,
+.summary,
+.filter form,
+details[open] > form{
+  background:var(--t-card);
+  border:1px solid var(--t-line);
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+  backdrop-filter:blur(12px);
+  color:var(--t-txt);
+}
+.card{border-radius:20px}
+.summary{border-radius:24px}
+
+time, summary{
+  background:var(--t-card);border:1px solid var(--t-line);
+  color:var(--t-txt);border-radius:11px;
+}
+.filter form{background:#17171b;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+
+/* ---------- text ---------- */
+.muted, .metric p, .energy p, .details .muted, small, .empty, .card > p.muted{
+  color:var(--t-muted);
+}
+.nutrition a{color:#ffb08a}
+.nutrition a:hover{color:#ffd0b8}
+.warning{color:#ffc46b}
+[role=alert]{color:#ff9b9b}
+.success-text{color:#7ee0b0}
+
+/* ---------- tabs ---------- */
+.tabs{border-bottom:1px solid var(--t-line-soft)}
+.tabs a{color:var(--t-muted)}
+.tabs a:hover{color:#fff}
+.tabs [aria-current]{color:#fff;border-bottom:3px solid var(--t-accent)}
+
+/* ---------- form controls ---------- */
+body:not(.dashboard-page):not(.water-page) label,
+body:not(.dashboard-page):not(.water-page) legend{
+  color:rgba(255,255,255,.78);font-weight:600;
+}
+body:not(.dashboard-page):not(.water-page) input[type="text"],
+body:not(.dashboard-page):not(.water-page) input[type="email"],
+body:not(.dashboard-page):not(.water-page) input[type="password"],
+body:not(.dashboard-page):not(.water-page) input[type="number"],
+body:not(.dashboard-page):not(.water-page) input[type="date"],
+body:not(.dashboard-page):not(.water-page) input[type="time"],
+body:not(.dashboard-page):not(.water-page) input[type="search"],
+body:not(.dashboard-page):not(.water-page) select,
+body:not(.dashboard-page):not(.water-page) textarea,
+.nutrition input:not([type=hidden]), .nutrition select, .nutrition textarea{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.14);
+  color:#fff;
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+body:not(.dashboard-page):not(.water-page) input::placeholder,
+body:not(.dashboard-page):not(.water-page) textarea::placeholder{color:rgba(255,255,255,.32)}
+body:not(.dashboard-page):not(.water-page) input:focus,
+body:not(.dashboard-page):not(.water-page) select:focus,
+body:not(.dashboard-page):not(.water-page) textarea:focus,
+.nutrition input:focus, .nutrition select:focus, .nutrition textarea:focus{
+  outline:none;border-color:rgba(255,138,76,.65);
+  box-shadow:0 0 0 3px rgba(255,138,76,.15);
+}
+body:not(.dashboard-page):not(.water-page) select option{background:#17171b;color:#fff}
+.control span{color:var(--t-muted)}
+input[type=checkbox],input[type=radio]{accent-color:#ff8a4c}
+
+/* ---------- buttons ---------- */
+body:not(.dashboard-page):not(.water-page) button,
+.primary{
+  background:linear-gradient(140deg,var(--t-accent),var(--t-accent-2));
+  color:#fff;border:none;border-radius:11px;font-weight:600;
+  box-shadow:0 10px 26px rgba(232,68,42,.28), inset 0 1px 0 rgba(255,255,255,.25);
+  cursor:pointer;transition:filter .15s ease,transform .1s ease;
+}
+body:not(.dashboard-page):not(.water-page) button:hover,
+.primary:hover{filter:brightness(1.07)}
+body:not(.dashboard-page):not(.water-page) button:active,
+.primary:active{transform:translateY(1px)}
+body:not(.dashboard-page):not(.water-page) button.danger{
+  background:rgba(232,68,42,.85);box-shadow:none
+}
+/* sidebar + icon buttons keep the quiet glass look */
+.s-side button,.s-out,.s-bottom button{
+  background:transparent!important;box-shadow:none!important;color:inherit;
+}
+
+/* icon-only action buttons stay quiet */
+.actions a, .actions button{
+  background:transparent!important;color:var(--t-muted);box-shadow:none!important;
+}
+.actions a:hover{background:rgba(255,255,255,.10);color:#fff}
+.actions button:hover{background:rgba(232,68,42,.22);color:#ff9b9b}
+.cancel{color:var(--t-muted)}
+
+/* ---------- metrics ---------- */
+.ring{background:conic-gradient(var(--t-accent) var(--pct), var(--t-ring) 0)}
+.ring b{background:#101013;color:#fff}
+.track{background:rgba(255,255,255,.10)}
+.protein{--accent:#4da3ff}
+.carbohydrates{--accent:#ffb020}
+.fat{--accent:#a877ff}
+.summary p b, .metric p b{color:#fff}
+.energy{border-right:1px solid var(--t-line)}
+
+/* ---------- entries ---------- */
+.entry{
+  background:var(--t-card-2);
+  border:1px solid var(--t-line-soft);
+  border-radius:16px;
+}
+.entry:hover{border-color:var(--t-line);background:rgba(255,255,255,.055)}
+.badge{background:rgba(255,255,255,.08);color:#7ee0b0}
+.badge.breakfast,.badge.cardio{background:rgba(255,176,32,.15);color:#ffc46b}
+.badge.snack,.badge.routine{background:rgba(168,119,255,.16);color:#c9a6ff}
+.badge.dinner,.badge.strength{background:rgba(77,163,255,.16);color:#8fc4ff}
+.badge.other{background:rgba(126,224,176,.15);color:#7ee0b0}
+.daily > div{border-bottom:1px solid var(--t-line-soft)}
+
+/* ---------- plain pages (goals / weight / profile) ---------- */
+.entries li{border-bottom:1px solid var(--t-line-soft)}
+.entries li:last-child{border-bottom:none}
+.bar{background:rgba(255,255,255,.10);border-radius:10px}
+.fill{background:linear-gradient(90deg,var(--t-accent),var(--t-accent-2))}
+.big{color:#fff}
+hr{border:none;border-top:1px solid var(--t-line-soft)}
+
+/* ---------- flash ---------- */
+body:not(.dashboard-page):not(.water-page) .flash{
+  background:var(--t-card);border:1px solid var(--t-line);
+  color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;
+  max-width:720px;margin:18px auto 0;
+}
+body:not(.dashboard-page):not(.water-page) .flash.success{border-color:rgba(129,199,132,.6)}
+body:not(.dashboard-page):not(.water-page) .flash.error{border-color:rgba(229,115,115,.6)}
+
+/* ---------- charts / misc ---------- */
+.plot{color:var(--t-muted)}
+.instructions{color:rgba(255,255,255,.75)}
+
+/* ---------- tables (weight page) ---------- */
+body:not(.dashboard-page):not(.water-page) table{
+  width:100%;border-collapse:separate;border-spacing:0;
+  background:var(--t-card-2);border:1px solid var(--t-line-soft);
+  border-radius:18px;overflow:hidden;font-size:14px;
+}
+body:not(.dashboard-page):not(.water-page) thead th{
+  text-align:left;padding:13px 16px;font-size:10.5px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--t-muted);
+  border-bottom:1px solid var(--t-line-soft);background:rgba(255,255,255,.03);
+}
+body:not(.dashboard-page):not(.water-page) td{
+  padding:11px 16px;border-bottom:1px solid var(--t-line-soft);
+  color:rgba(255,255,255,.88);vertical-align:middle;
+}
+body:not(.dashboard-page):not(.water-page) tbody tr:last-child td{border-bottom:none}
+body:not(.dashboard-page):not(.water-page) tbody tr:hover td{background:rgba(255,255,255,.025)}
+body:not(.dashboard-page):not(.water-page) td form{
+  margin:0;display:flex;gap:8px;align-items:center;
+}
+body:not(.dashboard-page):not(.water-page) td input{
+  max-width:110px;padding:8px 10px;height:auto;font-size:14px;
+}
+body:not(.dashboard-page):not(.water-page) td button{
+  margin:0;padding:8px 14px;font-size:13px;border-radius:9px;
+  box-shadow:none;width:auto;white-space:nowrap;
+}
+body:not(.dashboard-page):not(.water-page) form[action*="delete"] button{
+  background:rgba(232,68,42,.14);color:#ff9b9b;
+  border:1px solid rgba(232,68,42,.45);box-shadow:none;
+}
+body:not(.dashboard-page):not(.water-page) form[action*="delete"] button:hover{
+  background:rgba(232,68,42,.26);color:#ffd0cb;filter:none;
+}
+
+/* disabled / readonly fields */
+body:not(.dashboard-page):not(.water-page) input:disabled,
+body:not(.dashboard-page):not(.water-page) input[readonly]{
+  background:rgba(255,255,255,.03);color:var(--t-muted);cursor:not-allowed;
+}

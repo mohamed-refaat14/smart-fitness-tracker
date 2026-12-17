@@ -34,14 +34,16 @@
     </div>
 
     <div class="d-hero-side">
-      <p class="d-kcal">{{ calories }} <span>kcal eaten</span></p>
+      <p class="d-kcal">{% if calorie_goal %}{{ calories }} / {{ calorie_goal }} kcal{% else %}{{ calories }} kcal eaten{% endif %}</p>
       <p class="d-note">
         {% if calorie_goal %}
-          {% if calories >= calorie_goal %}You hit your calorie goal today.{% else %}{{ calorie_goal - calories }} kcal left today{% endif %}
+          {% if calories >= calorie_goal %}You hit your calorie goal today.{% else %}{{ calorie_goal - calories }} kcal remaining{% endif %}
         {% else %}
           No calorie goal set yet.
         {% endif %}
       </p>
+      {% if meal_count == 0 %}<p class="d-empty">No meals logged today</p>{% endif %}
+      {% if incomplete and (incomplete.protein or incomplete.carbohydrates or incomplete.fat) %}<p class="d-note">Incomplete (known values only)</p>{% endif %}
       <a class="d-btn" href="{{ url_for('nutrition.meals') }}">Log a meal</a>
     </div>
   </section>
@@ -50,7 +52,7 @@
     <div class="d-macro">
       <div class="d-macro-top">
         <span>Protein</span>
-        <strong>{% if protein is not none %}{{ protein|round(0)|int }} g{% else %}&mdash;{% endif %}</strong>
+        <strong>{% if protein is not none %}{{ protein|round(1) }} g{% else %}&mdash;{% endif %}</strong>
       </div>
       <div class="d-track"><div class="d-fill" style="width: {{ protein_percent or 0 }}%"></div></div>
       <div class="d-macro-bot">
@@ -88,7 +90,7 @@
     <div class="d-water-top">
       <div>
         <h2>Water</h2>
-        <p class="d-big">{{ water_total }} <span>/ {{ water_goal }} ml</span></p>
+        <p class="d-big">{{ water_total }} / {{ water_goal }} ml</p>
       </div>
       <a class="d-btn ghost" href="{{ url_for('water.water') }}">Add water</a>
     </div>
