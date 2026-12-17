@@ -1,0 +1,125 @@
+/* Dashboard - same dark glass look as the login and water pages */
+body.dashboard-page{
+  --bg:#0E0E10;
+  --card:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.12);
+  --line-soft:rgba(255,255,255,.07);
+  --txt:#FFFFFF;
+  --muted:rgba(255,255,255,.55);
+  background:
+    radial-gradient(circle at 20% 15%, #2c2d33 0%, transparent 45%),
+    radial-gradient(circle at 80% 85%, #1e1f24 0%, transparent 50%),
+    repeating-linear-gradient(115deg, #0e0e10 0 40px, #151518 40px 80px);
+  background-attachment:fixed;
+  color:var(--txt); color-scheme:dark; min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+}
+body.dashboard-page > nav{
+  background:rgba(14,14,16,.82); border-bottom:1px solid var(--line-soft);
+  padding:12px 20px; gap:6px; backdrop-filter:blur(12px);
+}
+body.dashboard-page > nav a,body.dashboard-page > nav .link{
+  color:rgba(255,255,255,.72); font-size:13px; margin-left:10px; line-height:1.7;
+}
+body.dashboard-page > nav a:hover,body.dashboard-page > nav .link:hover{color:#fff}
+body.dashboard-page > nav .brand{color:#fff;font-weight:700;letter-spacing:-.01em}
+body.dashboard-page main{max-width:none;margin:0;padding:0}
+body.dashboard-page .flash{
+  border-radius:12px;padding:12px 14px;font-size:14px;max-width:720px;margin:18px auto 0;
+  background:var(--card);border:1px solid var(--line);
+}
+body.dashboard-page .flash.success{border-color:#81c784}
+body.dashboard-page .flash.error{border-color:#e57373}
+
+.dash-wrap{max-width:720px;margin:0 auto;padding:30px 20px 64px}
+
+.d-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.d-head h1{margin:0;font-size:30px;letter-spacing:-.02em;font-weight:700}
+.d-sub{margin:5px 0 0;color:var(--muted);font-size:14px}
+.d-chip{
+  display:flex;flex-direction:column;align-items:flex-end;gap:2px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;
+  backdrop-filter:blur(10px);
+}
+.d-chip span{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.d-chip strong{font-size:16px;letter-spacing:-.01em}
+
+.d-hero{
+  display:flex;align-items:center;gap:30px;
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  padding:26px;margin-bottom:14px;backdrop-filter:blur(14px);
+  box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+.ring{position:relative;width:186px;height:186px;flex:0 0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:13;stroke-linecap:round}
+.ring .ring-track{stroke:rgba(255,255,255,.10)}
+.ring .ring-fill{stroke:#fff;transition:stroke-dashoffset .6s ease}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.ring-label strong{font-size:36px;letter-spacing:-.03em;font-weight:700}
+.ring-label span{font-size:12px;color:var(--muted)}
+.d-hero-side{flex:1;min-width:0}
+.d-kcal{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+.d-kcal span{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+.d-note{margin:0 0 16px;font-size:14px;color:rgba(255,255,255,.7)}
+
+.d-btn{
+  display:inline-block;background:#E8E8EA;color:#111;border:0;border-radius:12px;
+  padding:11px 18px;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;
+  transition:background .15s ease,transform .12s ease;
+}
+.d-btn:hover{background:#fff}
+.d-btn:active{transform:scale(.97)}
+.d-btn.ghost{background:transparent;color:#fff;border:1px solid var(--line);font-weight:500}
+.d-btn.ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
+.d-macros{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.d-macro{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;
+  backdrop-filter:blur(14px);
+}
+.d-macro-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.d-macro-top span{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.d-macro-top strong{font-size:17px;letter-spacing:-.01em}
+.d-track{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.d-track.big{height:12px}
+.d-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#fff,rgba(255,255,255,.55));transition:width .6s ease}
+.d-macro-bot{display:flex;justify-content:space-between;margin-top:9px;font-size:11.5px;color:var(--muted)}
+
+.d-card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:20px;margin-bottom:14px;backdrop-filter:blur(14px);
+}
+.d-card h2{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.d-water-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.d-big{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.d-big span{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+
+.d-links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;background:none;padding:0}
+.d-links .d-btn{text-align:center}
+
+@media (max-width:640px){
+  body.dashboard-page > nav{padding:10px 14px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  body.dashboard-page > nav::-webkit-scrollbar{display:none}
+  body.dashboard-page > nav .brand{white-space:nowrap}
+  body.dashboard-page > nav .links{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap}
+  body.dashboard-page > nav a,body.dashboard-page > nav .link{font-size:12.5px;margin-left:14px}
+
+  .dash-wrap{padding:20px 14px 48px}
+  .d-head{flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:16px}
+  .d-head h1{font-size:26px}
+  .d-chip{align-items:flex-start;padding:8px 12px;border-radius:12px}
+  .d-chip strong{font-size:15px}
+
+  .d-hero{flex-direction:column;align-items:stretch;gap:18px;padding:18px;border-radius:20px}
+  .ring{width:168px;height:168px;margin:0 auto}
+  .ring-label strong{font-size:32px}
+  .d-hero-side{width:100%}
+  .d-kcal{font-size:23px}
+
+  .d-macros{grid-template-columns:1fr;gap:10px}
+  .d-macro{padding:14px;border-radius:16px}
+
+  .d-card{padding:16px;border-radius:16px;margin-bottom:12px}
+  .d-water-top{flex-direction:column;align-items:flex-start;gap:10px}
+  .d-links{grid-template-columns:1fr;gap:8px}
+}

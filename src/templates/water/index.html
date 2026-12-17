@@ -1,54 +1,106 @@
 {% extends "base.html" %}
 {% block title %}Water{% endblock %}
+{% block body_class %}water-page{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/water.css') }}">
+{% endblock %}
 
 {% block content %}
-<h1>Today's water</h1>
+<div class="water-wrap">
 
-<p class="big">{{ total }} / {{ goal }} ml ({{ percent }}%)</p>
-<div class="bar"><div class="fill" style="width: {{ percent }}%"></div></div>
-{% if total >= goal %}
-  <p class="success-text">Goal reached!</p>
-{% endif %}
+  <header class="w-head">
+    <div>
+      <h1>Water</h1>
+      <p class="w-sub">{{ week[6].day.strftime('%A, %d %b') }}</p>
+    </div>
+    <div class="w-goal-chip">
+      <span>Daily goal</span>
+      <strong>{{ goal }} ml</strong>
+    </div>
+  </header>
 
-<h2>Add water</h2>
-<div class="row">
-  {% for ml in [250, 500] %}
-  <form method="post" action="{{ url_for('water.add_water') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="amount" value="{{ ml }}">
-    <button type="submit">+{{ ml }} ml</button>
-  </form>
-  {% endfor %}
-</div>
+  <section class="w-hero">
+    <div class="ring">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-track" cx="100" cy="100" r="78"></circle>
+        <circle class="ring-fill" cx="100" cy="100" r="78"
+                style="stroke-dasharray: 490; stroke-dashoffset: {{ 490 - (490 * percent / 100) }}"></circle>
+      </svg>
+      <div class="ring-label">
+        <strong>{{ percent }}%</strong>
+        <span>{{ total }} / {{ goal }} ml</span>
+      </div>
+    </div>
 
-<form method="post" action="{{ url_for('water.add_water') }}" class="row">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="number" name="amount" min="1" placeholder="Custom amount (ml)" required>
-  <button type="submit">Add</button>
-</form>
+    <div class="w-hero-side">
+      <p class="w-remaining">
+        {% if total >= goal %}Goal reached for today.{% else %}{{ goal - total }} ml left today{% endif %}
+      </p>
 
-<h2>Daily goal</h2>
-<form method="post" action="{{ url_for('water.set_goal') }}" class="row">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="number" name="goal" value="{{ goal }}" min="500" max="10000" required>
-  <button type="submit">Save goal</button>
-</form>
+      <div class="w-quick">
+        {% for ml in [250, 500, 750] %}
+        <form method="post" action="{{ url_for('water.add_water') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="amount" value="{{ ml }}">
+          <button class="w-btn" type="submit">+{{ ml }}</button>
+        </form>
+        {% endfor %}
+      </div>
 
-<h2>Today's entries</h2>
-{% if entries %}
-<ul class="entries">
-  {% for e in entries %}
-  <li>
-    <span>{{ e.amount_ml }} ml at {{ e.created_at.strftime('%H:%M') }}</span>
-    <form method="post" action="{{ url_for('water.delete_water', entry_id=e.id) }}"
-          onsubmit="return confirm('Delete this entry?');">
+      <form method="post" action="{{ url_for('water.add_water') }}" class="w-custom">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="number" name="amount" min="1" max="5000" placeholder="Custom amount (ml)" required>
+        <button class="w-btn ghost" type="submit">Add</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="w-card">
+    <h2>Last 7 days</h2>
+    <div class="w-week">
+      {% for d in week %}
+      <div class="w-day">
+        <div class="w-bar-track">
+          <div class="w-bar" style="height: {{ d.pct }}%"></div>
+        </div>
+        <span>{{ d.day.strftime('%a')[:1] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="w-card">
+    <div class="w-card-head">
+      <h2>Today's entries</h2>
+      <span class="w-count">{{ entries|length }}</span>
+    </div>
+    {% if entries %}
+    <ul class="w-list">
+      {% for e in entries %}
+      <li>
+        <span class="w-amt">{{ e.amount_ml }} ml</span>
+        <span class="w-time">{{ e.created_at.strftime('%H:%M') }}</span>
+        <form method="post" action="{{ url_for('water.delete_water', entry_id=e.id) }}"
+              onsubmit="return confirm('Delete this entry?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="w-del" type="submit" aria-label="Delete entry">&times;</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="w-empty">Nothing logged yet today.</p>
+    {% endif %}
+  </section>
+
+  <section class="w-card">
+    <h2>Daily goal</h2>
+    <form method="post" action="{{ url_for('water.set_goal') }}" class="w-custom">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="danger">Delete</button>
+      <input type="number" name="goal" value="{{ goal }}" min="500" max="10000" required>
+      <button class="w-btn ghost" type="submit">Save goal</button>
     </form>
-  </li>
-  {% endfor %}
-</ul>
-{% else %}
-<p>No water logged today.</p>
-{% endif %}
+  </section>
+
+</div>
 {% endblock %}
