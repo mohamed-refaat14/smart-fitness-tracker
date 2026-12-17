@@ -1,3 +1,5 @@
+from datetime import date, datetime, time, timedelta
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
@@ -41,13 +43,21 @@ def meals():
         flash("Meal saved.", "success")
         return redirect(url_for("nutrition.meals"))
 
-    entries = (
-        MealEntry.query.filter_by(user_id=current_user.id)
-        .order_by(MealEntry.date_time.desc(), MealEntry.meal_id.desc())
-        .all()
-    )
+    selected_date = request.args.get("date", "")
+    query = MealEntry.query.filter_by(user_id=current_user.id)
+    if selected_date:
+        try:
+            day = date.fromisoformat(selected_date)
+            start = datetime.combine(day, time.min)
+            end = start + timedelta(days=1)
+        except (ValueError, OverflowError):
+            abort(400, description="Choose a valid meal history date.")
+        query = query.filter(MealEntry.date_time >= start, MealEntry.date_time < end)
 
-    return render_template("meals/manage.html", form=form, entries=entries)
+    entries = query.order_by(MealEntry.date_time.desc(), MealEntry.meal_id.desc()).all()
+    return render_template(
+        "meals/manage.html", form=form, entries=entries, selected_date=selected_date
+    )
 
 
 @nutrition_bp.route("/meals/<int:meal_id>/edit", methods=["GET", "POST"])
@@ -81,6 +91,8 @@ def delete_meal(meal_id):
 
     flash("Meal deleted.", "success")
     return redirect(url_for("nutrition.meals"))
+
+
 def get_owned_food(food_id):
     food = db.get_or_404(SavedFood, food_id)
 
@@ -159,6 +171,8 @@ def delete_food(food_id):
 
     flash("Food deleted.", "success")
     return redirect(url_for("nutrition.saved_foods"))
+
+
 @nutrition_bp.route(
     "/meals/from-food/<int:food_id>",
     methods=["GET", "POST"],
@@ -186,6 +200,7 @@ def meal_from_food(food_id):
         return redirect(url_for("nutrition.meals"))
 
     return render_template("meals/from_food.html", form=form, food=food)
+
 
 @nutrition_bp.route("/progress/nutrition")
 @login_required
@@ -219,12 +234,14 @@ def nutrition_chart():
         else:
             status = "Complete"
 
-        rows.append({
-            "date": day["date"],
-            "value": value,
-            "status": status,
-            "incomplete": incomplete,
-        })
+        rows.append(
+            {
+                "date": day["date"],
+                "value": value,
+                "status": status,
+                "incomplete": incomplete,
+            }
+        )
 
     return render_template(
         "progress/nutrition.html",

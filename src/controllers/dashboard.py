@@ -1,12 +1,12 @@
-
 from datetime import date, datetime, time
 
 from flask import Blueprint, render_template
-from flask_login import login_required, current_user
+from flask_login import current_user, login_required
 
 from src.models.nutrition import MealEntry
 from src.models.water import WaterEntry
-
+from src.services.nutrition_service import calculate_totals
+from src.services.time_service import TimeService
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -15,7 +15,7 @@ dashboard_bp = Blueprint("dashboard", __name__)
 @login_required
 def dashboard():
 
-    today = date.today()
+    today = TimeService.get_cairo_date()
 
     start_of_day = datetime.combine(today, time.min)
     end_of_day = datetime.combine(today, time.max)
@@ -23,23 +23,19 @@ def dashboard():
     meals = MealEntry.query.filter(
         MealEntry.user_id == current_user.id,
         MealEntry.date_time >= start_of_day,
-        MealEntry.date_time <= end_of_day
+        MealEntry.date_time <= end_of_day,
     ).all()
 
     water_entries = WaterEntry.query.filter_by(
         user_id=current_user.id,
-        entry_date=today
+        entry_date=date.today(),  # Match the water controller and WaterEntry default.
     ).all()
 
-    calories = sum(meal.calories for meal in meals)
-
-    protein_complete = all(meal.protein is not None for meal in meals)
-    carbs_complete = all(meal.carbohydrates is not None for meal in meals)
-    fat_complete = all(meal.fat is not None for meal in meals)
-
-    protein = sum(meal.protein or 0 for meal in meals) if protein_complete else None
-    carbohydrates = sum(meal.carbohydrates or 0 for meal in meals) if carbs_complete else None
-    fat = sum(meal.fat or 0 for meal in meals) if fat_complete else None
+    totals = calculate_totals(meals)
+    calories = totals["calories"]
+    protein = totals["protein"]
+    carbohydrates = totals["carbohydrates"]
+    fat = totals["fat"]
 
     water_total = sum(entry.amount_ml for entry in water_entries)
 
@@ -50,6 +46,8 @@ def dashboard():
 
     return render_template(
         "dashboard.html",
+        meal_count=totals["meal_count"],
+        incomplete=totals["incomplete"],
         calories=calories,
         protein=protein,
         carbohydrates=carbohydrates,
@@ -64,5 +62,5 @@ def dashboard():
         protein_percent=calculate_percent(protein, current_user.protein_goal),
         carbs_percent=calculate_percent(carbohydrates, current_user.carbohydrate_goal),
         fat_percent=calculate_percent(fat, current_user.fat_goal),
-        water_percent=calculate_percent(water_total, current_user.water_goal_ml)
+        water_percent=calculate_percent(water_total, current_user.water_goal_ml),
     )

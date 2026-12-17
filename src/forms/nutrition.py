@@ -12,6 +12,8 @@ from wtforms.validators import (
 
 
 def valid_macro(form, field):
+    if field.data is None:  # FloatField already reported a conversion error.
+        return
     if not isfinite(field.data) or field.data < 0:
         raise ValidationError("Enter a finite number of zero or more.")
 
@@ -24,17 +26,13 @@ class NutritionForm(FlaskForm):
     )
     calories = IntegerField(
         "Calories",
-        validators=[InputRequired(), NumberRange(min=0)],
+        validators=[InputRequired(), NumberRange(min=0, max=2**63 - 1)],
     )
-    protein = FloatField(
-        "Protein (g)", validators=[Optional(), valid_macro]
-    )
+    protein = FloatField("Protein (g)", validators=[Optional(), valid_macro])
     carbohydrates = FloatField(
         "Carbohydrates (g)", validators=[Optional(), valid_macro]
     )
-    fat = FloatField(
-        "Fat (g)", validators=[Optional(), valid_macro]
-    )
+    fat = FloatField("Fat (g)", validators=[Optional(), valid_macro])
 
 
 class MealForm(NutritionForm):

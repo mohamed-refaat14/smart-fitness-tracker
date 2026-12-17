@@ -32,6 +32,12 @@
 </form>
 
 <h2>Your meal history</h2>
+<form method="get" action="{{ url_for('nutrition.meals') }}">
+  <label for="history-date">Filter by date (Cairo)</label>
+  <input id="history-date" type="date" name="date" value="{{ selected_date }}">
+  <button type="submit">Filter</button>
+  <a href="{{ url_for('nutrition.meals') }}">Show all</a>
+</form>
 
 {% for meal in entries %}
   <article>
@@ -68,6 +74,6 @@
     </form>
   </article>
 {% else %}
-  <p>No meals logged yet.</p>
+  <p>{{ "No meals logged on this date." if selected_date else "No meals logged yet." }}</p>
 {% endfor %}
 {% endblock %}
