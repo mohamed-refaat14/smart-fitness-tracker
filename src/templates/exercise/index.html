@@ -1,34 +1,87 @@
 {% extends "base.html" %}
+{% from "exercise/components.html" import icon, entry_row %}
 {% block title %}Exercises{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nutrition.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/exercise.css') }}">
+{% endblock %}
 
 {% block content %}
-<h1>My exercises</h1>
+<div class="nutrition">
+  <header class="between">
+    <h1>Exercises</h1>
+    <time datetime="{{ today }}">{{ icon('calendar') }} {{ today.strftime('%a, %d %b %Y') }}</time>
+  </header>
 
-<h2>Log an exercise</h2>
-<form method="post" action="{{ url_for('exercise.add_exercise') }}" class="row">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="text" name="name" placeholder="Exercise name" maxlength="100" required>
-  <input type="number" name="duration" min="1" placeholder="Duration (min)" required>
-  <input type="number" name="calories" min="0" placeholder="Calories (optional)">
-  <button type="submit">Add</button>
-</form>
+  <div class="tabs" role="navigation" aria-label="Exercise">
+    <a href="{{ url_for('exercise.exercises') }}" aria-current="page">Exercises</a>
+    <a href="{{ url_for('exercise.exercise_chart') }}">Weekly progress</a>
+  </div>
 
-<h2>History</h2>
-{% if entries %}
-<ul class="entries">
-  {% for e in entries %}
-  <li>
-    <span>{{ e.entry_date.strftime('%Y-%m-%d') }}: {{ e.name }}, {{ e.duration_min }} min{% if e.calories is not none %}, {{ e.calories }} kcal{% endif %}</span>
-    <a href="{{ url_for('exercise.edit_exercise', entry_id=e.id) }}">Edit</a>
-    <form method="post" action="{{ url_for('exercise.delete_exercise', entry_id=e.id) }}"
-          onsubmit="return confirm('Delete this exercise?');">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="danger">Delete</button>
-    </form>
-  </li>
-  {% endfor %}
-</ul>
-{% else %}
-<p>No exercises logged yet.</p>
-{% endif %}
+  <div class="columns">
+    <section class="card">
+      <h2>Log an exercise</h2>
+      <form method="post" action="{{ url_for('exercise.add_exercise') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="name">Exercise name</label>
+        <div class="control">
+          <input id="name" name="name" type="text" maxlength="100" placeholder="e.g. Upper body strength" required>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="duration">Duration</label>
+            <div class="control">
+              <input id="duration" name="duration" type="number" min="1" placeholder="0" required>
+              <span>min</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="calories">Calories <span class="muted">(optional)</span></label>
+            <div class="control">
+              <input id="calories" name="calories" type="number" min="0" placeholder="0">
+              <span>kcal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="activity_type">Type</label>
+            <div class="control">
+              <select id="activity_type" name="activity_type" required>
+                <option value="strength">Strength</option>
+                <option value="cardio">Cardio</option>
+                <option value="other" selected>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="date">Date</label>
+            <div class="control">
+              <input id="date" name="date" type="date" value="{{ today }}" max="{{ today }}">
+            </div>
+          </div>
+        </div>
+
+        <label for="notes">Notes <span class="muted">(optional)</span></label>
+        <div class="control">
+          <textarea id="notes" name="notes" maxlength="500" placeholder="How it went"></textarea>
+        </div>
+
+        <button class="primary" type="submit">{{ icon('plus') }}Save exercise</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="between">
+        <h2>History</h2>
+        <span class="muted">{{ entries|length }} logged</span>
+      </div>
+      {% for e in entries %}{{ entry_row(e, today) }}
+      {% else %}<p class="empty">No exercises logged yet.</p>{% endfor %}
+    </section>
+  </div>
+</div>
 {% endblock %}

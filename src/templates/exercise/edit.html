@@ -1,14 +1,70 @@
 {% extends "base.html" %}
+{% from "exercise/components.html" import icon %}
 {% block title %}Edit exercise{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nutrition.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/exercise.css') }}">
+{% endblock %}
 
 {% block content %}
-<h1>Edit exercise</h1>
-<form method="post" action="{{ url_for('exercise.edit_exercise', entry_id=entry.id) }}" class="row">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="text" name="name" value="{{ entry.name }}" maxlength="100" required>
-  <input type="number" name="duration" value="{{ entry.duration_min }}" min="1" required>
-  <input type="number" name="calories" value="{{ entry.calories if entry.calories is not none else '' }}" min="0">
-  <button type="submit">Save</button>
-  <a href="{{ url_for('exercise.exercises') }}">Cancel</a>
-</form>
+<div class="nutrition">
+  <header class="between">
+    <h1>Edit exercise</h1>
+  </header>
+
+  <section class="card single">
+    <form method="post" action="{{ url_for('exercise.edit_exercise', entry_id=entry.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label for="name">Exercise name</label>
+      <div class="control">
+        <input id="name" name="name" type="text" value="{{ entry.name }}" maxlength="100" required>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="duration">Duration</label>
+          <div class="control">
+            <input id="duration" name="duration" type="number" value="{{ entry.duration_min }}" min="1" required>
+            <span>min</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="calories">Calories <span class="muted">(optional)</span></label>
+          <div class="control">
+            <input id="calories" name="calories" type="number" value="{{ entry.calories if entry.calories is not none else '' }}" min="0">
+            <span>kcal</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="activity_type">Type</label>
+          <div class="control">
+            <select id="activity_type" name="activity_type" required>
+              <option value="strength" {% if entry.activity_type == "strength" %}selected{% endif %}>Strength</option>
+              <option value="cardio" {% if entry.activity_type == "cardio" %}selected{% endif %}>Cardio</option>
+              <option value="other" {% if entry.activity_type == "other" %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="date">Date</label>
+          <div class="control">
+            <input id="date" name="date" type="date" value="{{ entry.entry_date.isoformat() }}" max="{{ today }}">
+          </div>
+        </div>
+      </div>
+
+      <label for="notes">Notes <span class="muted">(optional)</span></label>
+      <div class="control">
+        <textarea id="notes" name="notes" maxlength="500">{{ entry.notes or '' }}</textarea>
+      </div>
+
+      <button class="primary" type="submit">Save changes</button>
+      <a class="cancel" href="{{ url_for('exercise.exercises') }}">Cancel</a>
+    </form>
+  </section>
+</div>
 {% endblock %}

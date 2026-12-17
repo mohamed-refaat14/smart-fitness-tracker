@@ -31,6 +31,8 @@
         <a href="{{ url_for('weight.weight') }}">Weight</a>
         <a href="{{ url_for('weight.weight_progress') }}">Weight Progress</a>
         <a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('exercise.exercise_chart') }}">Exercise progress</a>
+
 
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

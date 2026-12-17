@@ -1,0 +1,34 @@
+{% macro icon(name) %}
+  {% set paths = {
+    'calendar':'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4',
+    'edit':'M4 16 16 4q2-2 4 0t0 4L8 20l-5 1z M14 6l4 4',
+    'delete':'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7',
+    'plus':'M12 5v14 M5 12h14',
+    'strength':'M4 9v6 M20 9v6 M7 6v12 M17 6v12 M7 12h10',
+    'cardio':'M3 12h4l2-6 3 12 2-6h7',
+    'other':'M5 3v6m-3-6v5q3 5 6 0V3 M5 11v10 M20 21V3q-6 3-5 11h5',
+    'routine':'M4 6h16 M4 12h16 M4 18h10 M17 15l3 3-3 3'
+  } %}
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{{ paths.get(name, paths.other) }}"/></svg>
+{% endmacro %}
+
+{% macro entry_row(item, today) %}
+  <article class="entry">
+    <span class="badge {{ item.activity_type }}">{{ icon(item.activity_type) }}</span>
+    <div class="details">
+      <h3>{{ item.name }}</h3>
+      <div class="muted">
+        {{ item.activity_type|capitalize }} &middot; {% if item.entry_date != today %}{{ item.entry_date.strftime('%d %b %Y') }}{% else %}Today{% endif %} &middot; {{ item.duration_min }} min
+      </div>
+      {% if item.notes %}<p class="instructions">{{ item.notes }}</p>{% endif %}
+    </div>
+    <strong>{% if item.calories is not none %}{{ item.calories }} kcal{% endif %}</strong>
+    <div class="actions">
+      <a href="{{ url_for('exercise.edit_exercise', entry_id=item.id) }}" aria-label="Edit {{ item.name }}" title="Edit">{{ icon('edit') }}</a>
+      <form method="post" action="{{ url_for('exercise.delete_exercise', entry_id=item.id) }}" onsubmit="return confirm('Delete this exercise?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" aria-label="Delete {{ item.name }}" title="Delete">{{ icon('delete') }}</button>
+      </form>
+    </div>
+  </article>
+{% endmacro %}
