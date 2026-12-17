@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
 from flask_login import login_required, current_user
@@ -25,10 +25,36 @@ def water():
     )
     total = sum(e.amount_ml for e in entries)
     goal = current_user.water_goal_ml
-    percent = min(round(total / goal * 100), 100)
+    percent = min(round(total / goal * 100), 100) if goal else 0
+
+    # last 7 days (including today) for the small bar chart
+    start = today - timedelta(days=6)
+    rows = (
+        db.session.query(WaterEntry.entry_date, func.sum(WaterEntry.amount_ml))
+        .filter(WaterEntry.user_id == current_user.id, WaterEntry.entry_date >= start)
+        .group_by(WaterEntry.entry_date)
+        .all()
+    )
+    totals_by_day = {day: int(amount) for day, amount in rows}
+    week = []
+    for offset in range(7):
+        day = start + timedelta(days=offset)
+        day_total = totals_by_day.get(day, 0)
+        week.append(
+            {
+                "day": day,
+                "total": day_total,
+                "pct": min(round(day_total / goal * 100), 100) if goal else 0,
+            }
+        )
 
     return render_template(
-        "water/index.html", entries=entries, total=total, goal=goal, percent=percent
+        "water/index.html",
+        entries=entries,
+        total=total,
+        goal=goal,
+        percent=percent,
+        week=week,
     )
 
 
