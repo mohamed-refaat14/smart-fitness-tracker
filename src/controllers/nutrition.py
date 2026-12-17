@@ -6,10 +6,15 @@ from flask_login import current_user, login_required
 from src import db
 from src.forms.nutrition import MealForm, SavedFoodForm
 from src.models.nutrition import MealEntry, SavedFood
-from src.services.nutrition_service import get_weekly_nutrition
+from src.services.nutrition_service import calculate_totals, get_weekly_nutrition
 from src.services.time_service import TimeService
 
 nutrition_bp = Blueprint("nutrition", __name__)
+
+
+@nutrition_bp.context_processor
+def nutrition_context():
+    return {"today": TimeService.get_cairo_date()}
 
 
 def get_owned_meal(meal_id):
@@ -45,6 +50,7 @@ def meals():
 
     selected_date = request.args.get("date", "")
     query = MealEntry.query.filter_by(user_id=current_user.id)
+    day = TimeService.get_cairo_date()
     if selected_date:
         try:
             day = date.fromisoformat(selected_date)
@@ -56,7 +62,12 @@ def meals():
 
     entries = query.order_by(MealEntry.date_time.desc(), MealEntry.meal_id.desc()).all()
     return render_template(
-        "meals/manage.html", form=form, entries=entries, selected_date=selected_date
+        "meals/manage.html",
+        form=form,
+        entries=entries,
+        selected_date=selected_date,
+        day=day,
+        totals=calculate_totals(m for m in entries if m.date_time.date() == day),
     )
 
 

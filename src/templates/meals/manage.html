@@ -1,79 +1,49 @@
-{% extends "base.html" %}
-
+{% extends "meals/layout.html" %}
+{% set tab = 'meals' %}
 {% block title %}Meals{% endblock %}
-
-{% block content %}
-<h1>Meals</h1>
-<p>New meals are recorded for today using Cairo time.</p>
-
-<form method="post" action="{{ url_for('nutrition.meals') }}">
-  {{ form.hidden_tag() }}
-
-  {% for field in [
-    form.name,
-    form.meal_type,
-    form.calories,
-    form.protein,
-    form.carbohydrates,
-    form.fat
-  ] %}
+{% block panel %}
+{% set goal = current_user.calorie_goal %}
+{% set pct = (100 * totals.calories / goal)|round|int if goal else 0 %}
+<section class="card summary" aria-label="Nutrition totals">
+  <div class="energy">
+    <div class="ring" style="--pct:{{ [pct, 100]|min }}%"><b>{{ pct ~ '%' if goal else '—' }}</b></div>
     <div>
-      {{ field.label }}
-      {{ field() }}
-
-      {% for error in field.errors %}
-        <p class="flash error">{{ error }}</p>
-      {% endfor %}
+      <h3>Calories {{ 'today' if day == today else 'on ' ~ day.strftime('%d %b %Y') }}</h3>
+      <p><b>{{ '{:,}'.format(totals.calories) }}</b>{% if goal %} / {{ '{:,}'.format(goal) }}{% endif %} kcal</p>
+      {% if goal %}<span class="muted">{{ (goal - totals.calories)|abs }} kcal {{ 'remaining' if goal >= totals.calories else 'over goal' }}</span>
+      {% else %}<a href="{{ url_for('goals.goals') }}">Set a calorie goal</a>{% endif %}
+    </div>
+  </div>
+  {% for key, label, target in [('protein','Protein',current_user.protein_goal), ('carbohydrates','Carbs',current_user.carbohydrate_goal), ('fat','Fat',current_user.fat_goal)] %}
+    {% set amount = totals[key] %}
+    <div class="metric {{ key }}">
+      <h3>{{ label }}</h3>
+      <p><b>{{ '%g'|format(amount) if amount is not none else '—' }}</b>{% if target %} / {{ '%g'|format(target) }}{% endif %} g</p>
+      {% if target and amount is not none %}
+        <div class="track"><div style="width:{{ [100, 100 * amount / target]|min }}%"></div></div>
+      {% endif %}
+      {% if totals.incomplete[key] %}<small class="warning">Incomplete</small>
+      {% elif not target %}<small class="muted">No goal set</small>{% endif %}
     </div>
   {% endfor %}
-
-  <p>Macros are optional. Leave unknown values blank.</p>
-  <button type="submit">Save meal</button>
-</form>
-
-<h2>Your meal history</h2>
-<form method="get" action="{{ url_for('nutrition.meals') }}">
-  <label for="history-date">Filter by date (Cairo)</label>
-  <input id="history-date" type="date" name="date" value="{{ selected_date }}">
-  <button type="submit">Filter</button>
-  <a href="{{ url_for('nutrition.meals') }}">Show all</a>
-</form>
-
-{% for meal in entries %}
-  <article>
-    <h3>{{ meal.name }}</h3>
-
-    <p>
-      {{ meal.date_time.strftime("%Y-%m-%d %H:%M") }}
-      · {{ meal.meal_type }}
-      · {{ meal.calories }} kcal
-    </p>
-
-    <p>
-      Protein: {{ meal.protein if meal.protein is not none else "Unknown" }}
-      · Carbs: {{ meal.carbohydrates if meal.carbohydrates is not none else "Unknown" }}
-      · Fat: {{ meal.fat if meal.fat is not none else "Unknown" }}
-      — grams
-    </p>
-
-    {% if meal.is_incomplete() %}
-      <p>Incomplete macro information</p>
-    {% endif %}
-
-    <a href="{{ url_for('nutrition.edit_meal', meal_id=meal.meal_id) }}">
-      Edit
-    </a>
-
-    <form
-      method="post"
-      action="{{ url_for('nutrition.delete_meal', meal_id=meal.meal_id) }}"
-      onsubmit="return confirm('Delete this meal?');"
-    >
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit">Delete</button>
-    </form>
-  </article>
-{% else %}
-  <p>{{ "No meals logged on this date." if selected_date else "No meals logged yet." }}</p>
-{% endfor %}
+</section>
+<div class="columns">
+  {{ editor(form, 'Log a meal', 'Save meal', new_meal=true, note='New meals are logged for today (Cairo).' if day != today else '') }}
+  <section class="card history">
+    <div class="between">
+      <h2>Meal history</h2>
+      <details class="filter">
+        <summary>{{ icon('calendar') }} {{ day.strftime('%d %b %Y') if selected_date and day != today else ('Today' if selected_date else 'All dates') }} ▾</summary>
+        <form method="get">
+          <label for="date">Filter by date</label>
+          <input type="date" id="date" name="date" value="{{ day }}" required>
+          <button class="primary">Apply</button>
+          <div class="between"><a href="?date={{ today }}">Today</a><a href="{{ url_for('nutrition.meals') }}">All dates</a></div>
+        </form>
+      </details>
+    </div>
+    {% for meal in entries %}{{ record(meal, today) }}
+    {% else %}<p class="empty">{{ 'No meals logged on this date.' if selected_date else 'No meals logged yet.' }}</p>{% endfor %}
+  </section>
+</div>
 {% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "meals/components.html" import icon, editor, record %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nutrition.css') }}">
+{% endblock %}
+{% block content %}
+<div class="nutrition">
+  <header class="between">
+    <h1>Nutrition</h1>
+    <time datetime="{{ today }}">{{ icon('calendar') }} {{ today.strftime('%a, %d %b %Y') }}</time>
+  </header>
+  <div class="tabs" role="navigation" aria-label="Nutrition">
+    {% for key, endpoint, label in [('meals','meals','Meals'), ('foods','saved_foods','Saved foods'), ('week','nutrition_chart','Weekly progress')] %}
+      <a href="{{ url_for('nutrition.' ~ endpoint) }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </div>
+  {% block panel %}{% endblock %}
+</div>
+{% endblock %}

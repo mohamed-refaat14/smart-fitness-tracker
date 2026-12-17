@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Fitness Tracker{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
 </head>
 <body>
   <nav>
@@ -17,9 +18,14 @@
         <a href="{{ url_for('water.water') }}">Water</a>
         <a href="{{ url_for('exercise.exercises') }}">Exercises</a>
         <a href="{{ url_for('routine.routines') }}">Routines</a>
-        <a href="{{ url_for('nutrition.meals') }}">Meals</a>
-        <a href="{{ url_for('nutrition.saved_foods') }}">Saved foods</a>
-        <a href="{{ url_for('nutrition.nutrition_chart') }}">Nutrition progress</a>
+        <a href="{{ url_for('nutrition.meals') }}" style="white-space: nowrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+               stroke-linejoin="round" style="vertical-align: -3px" aria-hidden="true">
+            <path d="M3 3v6a3 3 0 0 0 6 0V3 M6 3v18 M19 21V3q-6 3-5 11h5"/>
+          </svg>
+          Nutrition
+        </a>
 
         <a href="{{ url_for('goals.goals') }}">My Goals</a>
         <a href="{{ url_for('weight.weight') }}">Weight</a>
