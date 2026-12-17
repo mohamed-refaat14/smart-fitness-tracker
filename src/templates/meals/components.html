@@ -1,0 +1,96 @@
+{% macro icon(name) %}
+  {% set paths = {
+    'calendar':'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4',
+    'edit':'M4 16 16 4q2-2 4 0t0 4L8 20l-5 1z M14 6l4 4',
+    'delete':'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7',
+    'breakfast':'M3 10h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z M17 11h2a3 3 0 0 1 0 6h-2 M6 6V3 M10 6V2 M14 6V3',
+    'lunch':'M2 12h20a10 9 0 0 1-20 0z M7 12q-5-3-3-9 7 1 8 9 M12 12q0-7 8-8 1 5-3 8 M10 21h4',
+    'dinner':'M2 19h20 M3 16a9 9 0 0 1 18 0z M12 7V4 M10 4h4 M7 13q1-2 3-2.5',
+    'snack':'M12 8C1 2 2 18 8 21q2 1 4-1 2 2 4 1C22 18 23 2 12 8z M12 8Q11 2 18 2q-1 5-6 6',
+    'other':'M5 3v6m-3-6v5q3 5 6 0V3 M5 11v10 M20 21V3q-6 3-5 11h5',
+    'food':'M5 3h14v18l-7-5-7 5z',
+    'plus':'M12 5v14 M5 12h14'
+  } %}
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{{ paths.get(name, paths.other) }}"/></svg>
+{% endmacro %}
+
+{% macro field(input, label, unit='', hint='') %}
+  <div class="field">
+    {{ input.label(text=label) }}
+    <div class="control">
+      {% if unit == 'g' %}
+        {{ input(type='number', step='any', min=0, inputmode='decimal', placeholder='—') }}
+      {% elif unit %}
+        {{ input(min=0, inputmode='numeric', placeholder='0') }}
+      {% elif hint %}
+        {{ input(placeholder=hint) }}
+      {% else %}
+        {{ input() }}
+      {% endif %}
+      {% if unit %}<span>{{ unit }}</span>{% endif %}
+    </div>
+    {% for error in input.errors %}<small role="alert">{{ error }}</small>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro editor(form, title, submit, cancel='', note='', new_meal=false) %}
+<section class="card">
+  <div class="between">
+    <h2>{{ title }}</h2>
+    {% if new_meal %}<a class="action" href="{{ url_for('nutrition.saved_foods') }}">{{ icon('food') }}Use saved food</a>{% endif %}
+  </div>
+  {% if note %}<p class="muted">{{ note }}</p>{% endif %}
+  <form method="post" {% if new_meal %}action="{{ url_for('nutrition.meals') }}"{% endif %}>
+    {{ form.hidden_tag() }}
+    {{ field(form.name, 'Food name' if form.serving is defined else 'Meal name', hint='e.g. Chicken and rice') }}
+    <div class="fields">
+      {% if form.serving is defined %}{{ field(form.serving, 'Serving', hint='e.g. 1 cup') }}
+      {% else %}{{ field(form.meal_type, 'Meal type') }}{% endif %}
+      {{ field(form.calories, 'Calories', 'kcal') }}
+    </div>
+    <fieldset>
+      <legend>Macros <span class="muted">(optional)</span></legend>
+      <div class="fields">
+        {{ field(form.protein, 'Protein', 'g') }}
+        {{ field(form.carbohydrates, 'Carbs', 'g') }}
+        {{ field(form.fat, 'Fat', 'g') }}
+      </div>
+      <small class="muted">Leave unknown values blank.</small>
+    </fieldset>
+    <button class="primary" type="submit">{% if new_meal %}{{ icon('plus') }}{% endif %}{{ submit }}</button>
+    {% if cancel %}<a class="cancel" href="{{ cancel }}">Cancel</a>{% endif %}
+  </form>
+</section>
+{% endmacro %}
+
+{% macro record(item, today, saved=false) %}
+  {% set kind = 'food' if saved else item.meal_type %}
+  {% set edit = url_for('nutrition.edit_food', food_id=item.food_id) if saved else url_for('nutrition.edit_meal', meal_id=item.meal_id) %}
+  {% set delete = url_for('nutrition.delete_food', food_id=item.food_id) if saved else url_for('nutrition.delete_meal', meal_id=item.meal_id) %}
+  <article class="entry">
+    <span class="badge {{ kind }}">{{ icon(kind) }}</span>
+    <div class="details">
+      <h3>{{ item.name }}</h3>
+      <div class="muted">
+        {% if saved %}{{ item.serving }}
+        {% else %}{{ kind|capitalize }} · {% if item.date_time.date() != today %}{{ item.date_time.strftime('%d %b %Y') }} · {% endif %}{{ item.date_time.strftime('%I:%M %p').lstrip('0') }}{% endif %}
+      </div>
+      <div class="grams">
+        {% for nutrient, short in [('protein','P'), ('carbohydrates','C'), ('fat','F')] %}
+          {% set n = item[nutrient] %}
+          <span class="{{ nutrient }}" title="{{ nutrient|capitalize }}">{{ ('%g'|format(n)) ~ 'g' if n is not none else '—' }} {{ short }}</span>
+        {% endfor %}
+      </div>
+      {% if saved %}<a class="use" href="{{ url_for('nutrition.meal_from_food', food_id=item.food_id) }}">Use as meal →</a>
+      {% elif item.is_incomplete() %}<small class="warning">Incomplete macro information</small>{% endif %}
+    </div>
+    <strong>{{ item.calories }} kcal</strong>
+    <div class="actions">
+      <a href="{{ edit }}" aria-label="Edit {{ item.name }}" title="Edit">{{ icon('edit') }}</a>
+      <form method="post" action="{{ delete }}" onsubmit="return confirm('Delete this {{ 'saved food' if saved else 'meal' }}?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" aria-label="Delete {{ item.name }}" title="Delete">{{ icon('delete') }}</button>
+      </form>
+    </div>
+  </article>
+{% endmacro %}

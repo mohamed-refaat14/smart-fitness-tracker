@@ -1,46 +1,33 @@
-{% extends "base.html" %}
-
+{% extends "meals/layout.html" %}
+{% set tab = 'week' %}
 {% block title %}Nutrition progress{% endblock %}
-
-{% block content %}
-<h1>Nutrition progress</h1>
-<p>Today and the previous six days, using Cairo dates.</p>
-
-<form method="get">
-  <label for="nutrient">Nutrient</label>
-  <select id="nutrient" name="nutrient">
-    {% for value, label in nutrients.items() %}
-      <option value="{{ value }}" {% if value == selected %}selected{% endif %}>
-        {{ label }}
-      </option>
-    {% endfor %}
-  </select>
-  <button type="submit">Show chart</button>
-</form>
-
-<p>Orange bars show incomplete totals. Missing values have no bar.</p>
-
-<div style="position: relative; height: 300px; width: 100%;">
-  <canvas id="nutrition-chart" aria-label="Seven-day nutrition chart">
-    See the daily values below.
-  </canvas>
-</div>
-
-<h2>Daily values</h2>
-<ul>
+{% block panel %}
+<section class="card">
+  <div class="between">
+    <h2>Last seven days</h2>
+    <form method="get" class="selector">
+      <label for="nutrient">Nutrient</label>
+      <select id="nutrient" name="nutrient">
+        {% for value, label in nutrients.items() %}
+          <option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button class="primary">Show chart</button>
+    </form>
+  </div>
+  <p class="muted">Cairo dates · Red bars show incomplete totals. Missing values have no bar.</p>
+  <div class="plot"><canvas id="nutrition-chart" aria-label="Seven-day nutrition chart" role="img">See the daily values below.</canvas></div>
+</section>
+<section class="card daily">
+  <h2>Daily values</h2>
   {% for row in rows %}
-    <li>
-      {{ row.date }}:
-      {% if row.value is not none %}
-        {{ row.value }} {{ "kcal" if selected == "calories" else "g" }}
-      {% else %}
-        —
-      {% endif %}
-      · {{ row.status }}
-    </li>
+    <div>
+      <a href="{{ url_for('nutrition.meals', date=row.date) }}">{{ row.date }}</a>
+      <strong>{% if row.value is not none %}{{ row.value }} {{ "kcal" if selected == "calories" else "g" }}{% else %}—{% endif %}</strong>
+      <span class="{{ 'warning' if row.incomplete else 'muted' }}">{{ row.status }}</span>
+    </div>
   {% endfor %}
-</ul>
-
+</section>
 <script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
 <script>
   const rows = {{ rows | tojson }};
@@ -52,15 +39,18 @@
       datasets: [{
         label: {{ nutrients[selected] | tojson }},
         data: rows.map(row => row.value),
+        borderRadius: 7, maxBarThickness: 68,
         backgroundColor: rows.map(row =>
-          row.incomplete ? "#b86b00" : "#2563eb"
+          row.incomplete ? "#cf4545" : {{ {"calories":"#078446","protein":"#2185e5","carbohydrates":"#ed8b12","fat":"#894be4"}[selected]|tojson }}
         )
       }]
     },
     options: {
       responsive: true,
+      plugins: {legend: {display: false}},
       maintainAspectRatio: false,
       scales: {
+        x: {grid: {display:false}},
         y: {
           beginAtZero: true
         }

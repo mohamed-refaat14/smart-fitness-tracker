@@ -1,35 +1,6 @@
-{% extends "base.html" %}
-
+{% extends "meals/layout.html" %}
+{% set tab = 'meals' %}
 {% block title %}Edit meal{% endblock %}
-
-{% block content %}
-<h1>Edit meal</h1>
-<p>
-  Recorded: {{ meal.date_time.strftime("%Y-%m-%d %H:%M") }}
-</p>
-
-<form method="post">
-  {{ form.hidden_tag() }}
-
-  {% for field in [
-    form.name,
-    form.meal_type,
-    form.calories,
-    form.protein,
-    form.carbohydrates,
-    form.fat
-  ] %}
-    <div>
-      {{ field.label }}
-      {{ field() }}
-
-      {% for error in field.errors %}
-        <p class="flash error">{{ error }}</p>
-      {% endfor %}
-    </div>
-  {% endfor %}
-
-  <button type="submit">Save changes</button>
-  <a href="{{ url_for('nutrition.meals') }}">Cancel</a>
-</form>
+{% block panel %}
+<div class="single">{{ editor(form, 'Edit meal', 'Save changes', url_for('nutrition.meals'), 'Recorded on ' ~ meal.date_time.strftime('%d %b %Y at %I:%M %p')) }}</div>
 {% endblock %}
