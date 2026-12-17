@@ -1,34 +1,59 @@
 {% extends "base.html" %}
+{% from "exercise/components.html" import icon %}
 {% block title %}Routines{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nutrition.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/exercise.css') }}">
+{% endblock %}
 
 {% block content %}
-<h1>My routines</h1>
+<div class="nutrition">
+  <header class="between">
+    <h1>Routines</h1>
+    <span class="muted">{{ entries|length }} saved</span>
+  </header>
 
-<h2>Add a routine</h2>
-<form method="post" action="{{ url_for('routine.add_routine') }}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="text" name="name" placeholder="Routine name" maxlength="100" required>
-  <textarea name="instructions" placeholder="Instructions" rows="5" required></textarea>
-  <button type="submit">Add</button>
-</form>
+  <div class="columns">
+    <section class="card">
+      <h2>Add a routine</h2>
+      <form method="post" action="{{ url_for('routine.add_routine') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-<h2>My saved routines</h2>
-{% if entries %}
-<ul class="entries">
-  {% for r in entries %}
-  <li>
-    <strong>{{ r.name }}</strong>
-    <p>{{ r.instructions }}</p>
-    <a href="{{ url_for('routine.edit_routine', routine_id=r.id) }}">Edit</a>
-    <form method="post" action="{{ url_for('routine.delete_routine', routine_id=r.id) }}"
-          onsubmit="return confirm('Delete this routine?');">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="danger">Delete</button>
-    </form>
-  </li>
-  {% endfor %}
-</ul>
-{% else %}
-<p>No routines yet.</p>
-{% endif %}
+        <label for="name">Routine name</label>
+        <div class="control">
+          <input id="name" name="name" type="text" maxlength="100" placeholder="e.g. Morning stretch" required>
+        </div>
+
+        <label for="instructions">Instructions</label>
+        <div class="control">
+          <textarea id="instructions" name="instructions" rows="6" placeholder="e.g. Walk for 10 minutes, then stretch for 5 minutes" required></textarea>
+        </div>
+
+        <button class="primary" type="submit">{{ icon('plus') }}Save routine</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>My saved routines</h2>
+      {% for r in entries %}
+      <article class="entry">
+        <span class="badge routine">{{ icon('routine') }}</span>
+        <div class="details">
+          <h3>{{ r.name }}</h3>
+          <p class="instructions">{{ r.instructions }}</p>
+        </div>
+        <div class="actions">
+          <a href="{{ url_for('routine.edit_routine', routine_id=r.id) }}" aria-label="Edit {{ r.name }}" title="Edit">{{ icon('edit') }}</a>
+          <form method="post" action="{{ url_for('routine.delete_routine', routine_id=r.id) }}" onsubmit="return confirm('Delete this routine?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" aria-label="Delete {{ r.name }}" title="Delete">{{ icon('delete') }}</button>
+          </form>
+        </div>
+      </article>
+      {% else %}
+      <p class="empty">No routines yet.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
 {% endblock %}

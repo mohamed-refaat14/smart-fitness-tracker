@@ -1,0 +1,12 @@
+.badge.strength { background: #e7efff; color: #325fab; }
+.badge.cardio { background: #fff1d9; color: #ad6306; }
+.badge.other { background: #e6f5ee; color: #08784b; }
+.badge.routine { background: #f0eafa; color: #7846ae; }
+
+.nutrition textarea {
+  width: 100%; min-width: 0; background: white; color: inherit; font: inherit;
+  font-size: 16px; border-radius: 8px; border: 1px solid #c8d0da;
+  padding: 10px 12px; min-height: 84px; resize: vertical;
+}
+
+.instructions { white-space: pre-wrap; margin-top: 6px; }

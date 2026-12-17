@@ -1,14 +1,34 @@
 {% extends "base.html" %}
+{% from "exercise/components.html" import icon %}
 {% block title %}Edit routine{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nutrition.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/exercise.css') }}">
+{% endblock %}
 
 {% block content %}
-<h1>Edit routine</h1>
+<div class="nutrition">
+  <header class="between">
+    <h1>Edit routine</h1>
+  </header>
 
-<form method="post" action="{{ url_for('routine.edit_routine', routine_id=entry.id) }}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="text" name="name" value="{{ entry.name }}" maxlength="100" required>
-  <textarea name="instructions" rows="5" required>{{ entry.instructions }}</textarea>
-  <button type="submit">Save</button>
-  <a href="{{ url_for('routine.routines') }}">Cancel</a>
-</form>
+  <section class="card single">
+    <form method="post" action="{{ url_for('routine.edit_routine', routine_id=entry.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label for="name">Routine name</label>
+      <div class="control">
+        <input id="name" name="name" type="text" value="{{ entry.name }}" maxlength="100" required>
+      </div>
+
+      <label for="instructions">Instructions</label>
+      <div class="control">
+        <textarea id="instructions" name="instructions" rows="6" required>{{ entry.instructions }}</textarea>
+      </div>
+
+      <button class="primary" type="submit">Save changes</button>
+      <a class="cancel" href="{{ url_for('routine.routines') }}">Cancel</a>
+    </form>
+  </section>
+</div>
 {% endblock %}

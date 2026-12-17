@@ -1,23 +1,41 @@
 {% extends "base.html" %}
-
+{% from "exercise/components.html" import icon %}
 {% block title %}Exercise progress{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nutrition.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/exercise.css') }}">
+{% endblock %}
 
 {% block content %}
-<h1>Exercise progress</h1>
-<p>Number of exercise records on each of the last seven days, using Cairo dates.</p>
+<div class="nutrition">
+  <header class="between">
+    <h1>Exercise progress</h1>
+    <span class="muted">Last 7 days, Cairo dates</span>
+  </header>
 
-<div style="position: relative; height: 300px; width: 100%;">
-  <canvas id="exercise-chart" aria-label="Seven-day exercise chart">
-    See the daily counts below.
-  </canvas>
+  <div class="tabs" role="navigation" aria-label="Exercise">
+    <a href="{{ url_for('exercise.exercises') }}">Exercises</a>
+    <a href="{{ url_for('exercise.exercise_chart') }}" aria-current="page">Weekly progress</a>
+  </div>
+
+  <section class="card">
+    <div class="between">
+      <h2>Exercises per day</h2>
+    </div>
+    <div class="plot">
+      <canvas id="exercise-chart" aria-label="Seven-day exercise chart">See the daily counts below.</canvas>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top: 18px;">
+    <h2>Daily counts</h2>
+    <div class="daily">
+      {% for row in rows %}
+      <div><span>{{ row.date }}</span><span></span><span>{{ row.count }}</span></div>
+      {% endfor %}
+    </div>
+  </section>
 </div>
-
-<h2>Daily counts</h2>
-<ul>
-  {% for row in rows %}
-    <li>{{ row.date }}: {{ row.count }}</li>
-  {% endfor %}
-</ul>
 
 <script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
 <script>
@@ -30,17 +48,16 @@
       datasets: [{
         label: "Exercises",
         data: rows.map(row => row.count),
-        backgroundColor: "#2563eb"
+        backgroundColor: "#0aa352",
+        borderRadius: 6
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
       scales: {
-        y: {
-          beginAtZero: true,
-          ticks: { precision: 0 }
-        }
+        y: { beginAtZero: true, ticks: { precision: 0 } }
       }
     }
   });
