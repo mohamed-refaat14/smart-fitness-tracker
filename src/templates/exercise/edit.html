@@ -1,13 +1,27 @@
+
 {% extends "base.html" %}
 {% block title %}Edit exercise{% endblock %}
 
 {% block content %}
+<style>
+  form.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  form.row input, form.row select, form.row textarea { flex: 1 1 180px; min-width: 0; }
+  form.row textarea { flex: 1 1 100%; }
+</style>
+
 <h1>Edit exercise</h1>
 <form method="post" action="{{ url_for('exercise.edit_exercise', entry_id=entry.id) }}" class="row">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="text" name="name" value="{{ entry.name }}" maxlength="100" required>
   <input type="number" name="duration" value="{{ entry.duration_min }}" min="1" required>
   <input type="number" name="calories" value="{{ entry.calories if entry.calories is not none else '' }}" min="0">
+  <select name="activity_type">
+    <option value="strength" {% if entry.activity_type == "strength" %}selected{% endif %}>Strength</option>
+    <option value="cardio" {% if entry.activity_type == "cardio" %}selected{% endif %}>Cardio</option>
+    <option value="other" {% if entry.activity_type == "other" %}selected{% endif %}>Other</option>
+  </select>
+  <input type="date" name="date" value="{{ entry.entry_date.isoformat() }}" max="{{ today }}">
+  <textarea name="notes" maxlength="500">{{ entry.notes or '' }}</textarea>
   <button type="submit">Save</button>
   <a href="{{ url_for('exercise.exercises') }}">Cancel</a>
 </form>
