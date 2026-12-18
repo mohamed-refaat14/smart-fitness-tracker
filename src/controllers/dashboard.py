@@ -1,10 +1,10 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
 
-from src.models.nutrition import MealEntry
-from src.models.water import WaterEntry
+from src.repositories.nutrition import meal_repo
+from src.repositories.water import water_repo
 from src.services.nutrition_service import calculate_totals
 from src.services.time_service import TimeService
 
@@ -18,18 +18,9 @@ def dashboard():
     today = TimeService.get_cairo_date()
 
     start_of_day = datetime.combine(today, time.min)
-    end_of_day = datetime.combine(today, time.max)
-
-    meals = MealEntry.query.filter(
-        MealEntry.user_id == current_user.id,
-        MealEntry.date_time >= start_of_day,
-        MealEntry.date_time <= end_of_day,
-    ).all()
-
-    water_entries = WaterEntry.query.filter_by(
-        user_id=current_user.id,
-        entry_date=date.today(),  # Match the water controller and WaterEntry default.
-    ).all()
+    end_of_day = start_of_day + timedelta(days=1)
+    meals = meal_repo.history(current_user.id, start_of_day, end_of_day)
+    water_entries = water_repo.on_date(current_user.id, date.today())
 
     totals = calculate_totals(meals)
     calories = totals["calories"]

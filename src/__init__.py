@@ -19,9 +19,9 @@ login_manager.login_message = "Please log in first."
 
 @login_manager.user_loader
 def load_user(user_id):
-    from src.models.user import User
+    from src.repositories.user import users
 
-    return db.session.get(User, int(user_id))
+    return users.get(int(user_id))
 
 
 def create_app(config_name=None):

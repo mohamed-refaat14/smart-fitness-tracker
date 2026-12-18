@@ -1,11 +1,11 @@
-
 from datetime import timedelta
 
-from src import create_app, db
+from src import create_app
 from src.models.exercise import Exercise
 from src.models.nutrition import MealEntry
 from src.models.user import User
 from src.models.weight import WeightEntry
+from src.repositories.demo import replace_demo_records
 from src.services.time_service import TimeService
 
 EMAIL = "demo@example.com"
@@ -44,14 +44,6 @@ WEIGHTS = [
 def main():
     app = create_app()
     with app.app_context():
-        old = User.query.filter_by(email=EMAIL).first()
-        if old is not None:
-            MealEntry.query.filter_by(user_id=old.id).delete()
-            Exercise.query.filter_by(user_id=old.id).delete()
-            WeightEntry.query.filter_by(user_id=old.id).delete()
-            db.session.delete(old)
-            db.session.commit()
-
         user = User(name="Demo User", email=EMAIL)
         user.set_password(PASSWORD)
         user.calorie_goal = 2200
@@ -59,8 +51,7 @@ def main():
         user.carbohydrate_goal = 250
         user.fat_goal = 70
         user.target_weight = 78
-        db.session.add(user)
-        db.session.commit()
+        records = []
 
         today = TimeService.get_cairo_date()
         now = TimeService.now_cairo()
@@ -76,9 +67,8 @@ def main():
                 second=0,
                 microsecond=0,
             )
-            db.session.add(
+            records.append(
                 MealEntry(
-                    user_id=user.id,
                     name=name,
                     meal_type=kind,
                     calories=kcal,
@@ -90,9 +80,8 @@ def main():
             )
 
         for name, minutes, kcal, kind, notes, days in EXERCISES:
-            db.session.add(
+            records.append(
                 Exercise(
-                    user_id=user.id,
                     name=name,
                     duration_min=minutes,
                     calories=kcal,
@@ -103,21 +92,20 @@ def main():
             )
 
         for weight, days in WEIGHTS:
-            db.session.add(
+            records.append(
                 WeightEntry(
-                    user_id=user.id,
                     weight=weight,
                     entry_date=today - timedelta(days=days),
                 )
             )
 
-        db.session.commit()
+        replace_demo_records(user, records)
 
         print("Demo data ready.")
         print("  login:    " + EMAIL + " / " + PASSWORD)
-        print("  meals:    %d" % MealEntry.query.filter_by(user_id=user.id).count())
-        print("  exercise: %d" % Exercise.query.filter_by(user_id=user.id).count())
-        print("  weights:  %d" % WeightEntry.query.filter_by(user_id=user.id).count())
+        print("  meals:    %d" % len(MEALS))
+        print("  exercise: %d" % len(EXERCISES))
+        print("  weights:  %d" % len(WEIGHTS))
 
 
 if __name__ == "__main__":

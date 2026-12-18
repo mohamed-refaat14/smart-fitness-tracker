@@ -1,9 +1,8 @@
+from flask import Blueprint, flash, redirect, render_template, url_for
+from flask_login import current_user, login_required
 
-from flask import Blueprint, render_template, redirect, url_for, flash
-from flask_login import login_required, current_user
-
-from src import db
 from src.forms.goals import GoalsForm
+from src.repositories.user import users
 
 goals_bp = Blueprint("goals", __name__)
 
@@ -21,7 +20,7 @@ def goals():
         current_user.fat_goal = form.fat_goal.data
         current_user.target_weight = form.target_weight.data
 
-        db.session.commit()
+        users.save(current_user)
 
         flash("Goals saved successfully.", "success")
         return redirect(url_for("goals.goals"))

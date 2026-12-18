@@ -3,9 +3,9 @@ from datetime import date, datetime, time, timedelta
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from src import db
 from src.forms.nutrition import MealForm, SavedFoodForm
 from src.models.nutrition import MealEntry, SavedFood
+from src.repositories.nutrition import food_repo, meal_repo
 from src.services.nutrition_service import calculate_totals, get_weekly_nutrition
 from src.services.time_service import TimeService
 
@@ -18,7 +18,9 @@ def nutrition_context():
 
 
 def get_owned_meal(meal_id):
-    meal = db.get_or_404(MealEntry, meal_id)
+    meal = meal_repo.get(meal_id)
+    if meal is None:
+        abort(404)
 
     if not meal.belongs_to(current_user.id):
         abort(403)
@@ -42,14 +44,13 @@ def meals():
             carbohydrates=form.carbohydrates.data,
             fat=form.fat.data,
         )
-        db.session.add(meal)
-        db.session.commit()
+        meal_repo.save(meal)
 
         flash("Meal saved.", "success")
         return redirect(url_for("nutrition.meals"))
 
     selected_date = request.args.get("date", "")
-    query = MealEntry.query.filter_by(user_id=current_user.id)
+    start = end = None
     day = TimeService.get_cairo_date()
     if selected_date:
         try:
@@ -58,9 +59,8 @@ def meals():
             end = start + timedelta(days=1)
         except (ValueError, OverflowError):
             abort(400, description="Choose a valid meal history date.")
-        query = query.filter(MealEntry.date_time >= start, MealEntry.date_time < end)
 
-    entries = query.order_by(MealEntry.date_time.desc(), MealEntry.meal_id.desc()).all()
+    entries = meal_repo.history(current_user.id, start, end)
     return render_template(
         "meals/manage.html",
         form=form,
@@ -85,7 +85,7 @@ def edit_meal(meal_id):
         meal.carbohydrates = form.carbohydrates.data
         meal.fat = form.fat.data
 
-        db.session.commit()
+        meal_repo.save(meal)
         flash("Meal updated.", "success")
         return redirect(url_for("nutrition.meals"))
 
@@ -97,15 +97,16 @@ def edit_meal(meal_id):
 def delete_meal(meal_id):
     meal = get_owned_meal(meal_id)
 
-    db.session.delete(meal)
-    db.session.commit()
+    meal_repo.delete(meal)
 
     flash("Meal deleted.", "success")
     return redirect(url_for("nutrition.meals"))
 
 
 def get_owned_food(food_id):
-    food = db.get_or_404(SavedFood, food_id)
+    food = food_repo.get(food_id)
+    if food is None:
+        abort(404)
 
     if not food.belongs_to(current_user.id):
         abort(403)
@@ -131,17 +132,12 @@ def saved_foods():
         food = SavedFood(user_id=current_user.id)
         update_food_values(food, form)
 
-        db.session.add(food)
-        db.session.commit()
+        food_repo.save(food)
 
         flash("Food saved.", "success")
         return redirect(url_for("nutrition.saved_foods"))
 
-    foods = (
-        SavedFood.query.filter_by(user_id=current_user.id)
-        .order_by(SavedFood.name, SavedFood.food_id)
-        .all()
-    )
+    foods = food_repo.list_for(current_user.id)
 
     return render_template(
         "meals/saved_foods.html",
@@ -159,7 +155,7 @@ def edit_food(food_id):
 
     if form.validate_on_submit():
         update_food_values(food, form)
-        db.session.commit()
+        food_repo.save(food)
 
         flash("Food updated.", "success")
         return redirect(url_for("nutrition.saved_foods"))
@@ -177,8 +173,7 @@ def edit_food(food_id):
 def delete_food(food_id):
     food = get_owned_food(food_id)
 
-    db.session.delete(food)
-    db.session.commit()
+    food_repo.delete(food)
 
     flash("Food deleted.", "success")
     return redirect(url_for("nutrition.saved_foods"))
@@ -204,8 +199,7 @@ def meal_from_food(food_id):
             carbohydrates=form.carbohydrates.data,
             fat=form.fat.data,
         )
-        db.session.add(meal)
-        db.session.commit()
+        meal_repo.save(meal)
 
         flash("Meal saved from your food.", "success")
         return redirect(url_for("nutrition.meals"))

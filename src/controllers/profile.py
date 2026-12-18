@@ -1,6 +1,7 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_required, current_user
-from src import db
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+
+from src.repositories.user import users
 
 profile_bp = Blueprint("profile", __name__)
 
@@ -15,9 +16,8 @@ def profile():
             flash("Name cannot be empty.", "error")
         else:
             current_user.name = name
-            db.session.commit()
+            users.save(current_user)
             flash("Profile updated.", "success")
             return redirect(url_for("profile.profile"))
 
     return render_template("profile.html")
-

@@ -1,6 +1,6 @@
 from datetime import datetime, time, timedelta
 
-from src.models.nutrition import MealEntry
+from src.repositories.nutrition import meal_repo
 from src.services.time_service import TimeService
 
 
@@ -17,9 +17,7 @@ def calculate_totals(meals):
         known_values = [value for value in values if value is not None]
 
         totals[nutrient] = sum(known_values) if known_values else None
-        totals["incomplete"][nutrient] = any(
-            value is None for value in values
-        )
+        totals["incomplete"][nutrient] = any(value is None for value in values)
 
     return totals
 
@@ -31,16 +29,9 @@ def get_weekly_nutrition(user_id):
     start_time = datetime.combine(start_date, time.min)
     end_time = datetime.combine(today + timedelta(days=1), time.min)
 
-    meals = MealEntry.query.filter(
-        MealEntry.user_id == user_id,
-        MealEntry.date_time >= start_time,
-        MealEntry.date_time < end_time,
-    ).all()
+    meals = meal_repo.history(user_id, start_time, end_time)
 
-    meals_by_date = {
-        start_date + timedelta(days=offset): []
-        for offset in range(7)
-    }
+    meals_by_date = {start_date + timedelta(days=offset): [] for offset in range(7)}
 
     for meal in meals:
         meals_by_date[meal.date_time.date()].append(meal)
@@ -49,9 +40,11 @@ def get_weekly_nutrition(user_id):
 
     for day, daily_meals in meals_by_date.items():
         totals = calculate_totals(daily_meals)
-        days.append({
-            "date": day.isoformat(),
-            **totals,
-        })
+        days.append(
+            {
+                "date": day.isoformat(),
+                **totals,
+            }
+        )
 
     return days
