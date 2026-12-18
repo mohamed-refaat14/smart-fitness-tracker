@@ -1,11 +1,11 @@
 from datetime import date, timedelta
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
-from flask_login import login_required, current_user
-from sqlalchemy import func
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 
-from src import db
 from src.models.water import WaterEntry
+from src.repositories.user import users
+from src.repositories.water import water_repo
 
 water_bp = Blueprint("water", __name__)
 
@@ -18,24 +18,13 @@ MAX_GOAL_ML = 10000
 @login_required
 def water():
     today = date.today()
-    entries = (
-        WaterEntry.query.filter_by(user_id=current_user.id, entry_date=today)
-        .order_by(WaterEntry.created_at.desc())
-        .all()
-    )
+    entries = water_repo.on_date(current_user.id, today)
     total = sum(e.amount_ml for e in entries)
     goal = current_user.water_goal_ml
     percent = min(round(total / goal * 100), 100) if goal else 0
 
-    # last 7 days (including today) for the small bar chart
     start = today - timedelta(days=6)
-    rows = (
-        db.session.query(WaterEntry.entry_date, func.sum(WaterEntry.amount_ml))
-        .filter(WaterEntry.user_id == current_user.id, WaterEntry.entry_date >= start)
-        .group_by(WaterEntry.entry_date)
-        .all()
-    )
-    totals_by_day = {day: int(amount) for day, amount in rows}
+    totals_by_day = water_repo.daily_totals(current_user.id, start, today)
     week = []
     for offset in range(7):
         day = start + timedelta(days=offset)
@@ -72,8 +61,8 @@ def add_water():
     elif amount > MAX_WATER_ENTRY_ML:
         flash(f"Amount cannot be more than {MAX_WATER_ENTRY_ML} ml.", "error")
     else:
-        db.session.add(WaterEntry(user_id=current_user.id, amount_ml=amount))
-        db.session.commit()
+        water_repo.save(WaterEntry(user_id=current_user.id, amount_ml=amount))
+
         flash(f"Added {amount} ml.", "success")
 
     return redirect(url_for("water.water"))
@@ -82,11 +71,10 @@ def add_water():
 @water_bp.route("/water/<int:entry_id>/delete", methods=["POST"])
 @login_required
 def delete_water(entry_id):
-    entry = db.session.get(WaterEntry, entry_id)
-    if entry is None or entry.user_id != current_user.id:
+    entry = water_repo.get_owned(current_user.id, entry_id)
+    if entry is None:
         abort(404)
-    db.session.delete(entry)
-    db.session.commit()
+    water_repo.delete(entry)
     flash("Entry deleted.", "success")
     return redirect(url_for("water.water"))
 
@@ -104,7 +92,7 @@ def set_goal():
         flash(f"Goal must be between {MIN_GOAL_ML} and {MAX_GOAL_ML} ml.", "error")
     else:
         current_user.water_goal_ml = goal
-        db.session.commit()
+        users.save(current_user)
         flash("Daily goal updated.", "success")
 
     return redirect(url_for("water.water"))

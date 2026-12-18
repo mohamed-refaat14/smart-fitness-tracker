@@ -1,8 +1,8 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
-from flask_login import login_required, current_user
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 
-from src import db
 from src.models.routine import Routine
+from src.repositories.routine import routine_repo
 
 routine_bp = Blueprint("routine", __name__)
 
@@ -10,11 +10,7 @@ routine_bp = Blueprint("routine", __name__)
 @routine_bp.route("/routines")
 @login_required
 def routines():
-    entries = (
-        Routine.query.filter_by(user_id=current_user.id)
-        .order_by(Routine.created_at.desc())
-        .all()
-    )
+    entries = routine_repo.list_for(current_user.id)
     return render_template("routine/index.html", entries=entries)
 
 
@@ -29,14 +25,14 @@ def add_routine():
     elif not instructions:
         flash("Please enter the routine instructions.", "error")
     else:
-        db.session.add(
+        routine_repo.save(
             Routine(
                 user_id=current_user.id,
                 name=name,
                 instructions=instructions,
             )
         )
-        db.session.commit()
+
         flash("Routine added.", "success")
 
     return redirect(url_for("routine.routines"))
@@ -45,19 +41,19 @@ def add_routine():
 @routine_bp.route("/routines/<int:routine_id>/delete", methods=["POST"])
 @login_required
 def delete_routine(routine_id):
-    entry = db.session.get(Routine, routine_id)
-    if entry is None or entry.user_id != current_user.id:
+    entry = routine_repo.get_owned(current_user.id, routine_id)
+    if entry is None:
         abort(404)
-    db.session.delete(entry)
-    db.session.commit()
+    routine_repo.delete(entry)
     flash("Routine deleted.", "success")
     return redirect(url_for("routine.routines"))
+
 
 @routine_bp.route("/routines/<int:routine_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_routine(routine_id):
-    entry = db.session.get(Routine, routine_id)
-    if entry is None or entry.user_id != current_user.id:
+    entry = routine_repo.get_owned(current_user.id, routine_id)
+    if entry is None:
         abort(404)
 
     if request.method == "GET":
@@ -73,7 +69,7 @@ def edit_routine(routine_id):
     else:
         entry.name = name
         entry.instructions = instructions
-        db.session.commit()
+        routine_repo.save(entry)
         flash("Routine updated.", "success")
         return redirect(url_for("routine.routines"))
 

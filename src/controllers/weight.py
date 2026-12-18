@@ -1,12 +1,10 @@
-
 from datetime import date
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_required, current_user
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 
-from src import db
 from src.models.weight import WeightEntry
-
+from src.repositories.weight import weight_repo
 
 weight_bp = Blueprint("weight", __name__)
 
@@ -20,7 +18,9 @@ def weight():
 
         try:
             entry_date_value = request.form.get("entry_date")
-            entry_date = date.fromisoformat(entry_date_value) if entry_date_value else None
+            entry_date = (
+                date.fromisoformat(entry_date_value) if entry_date_value else None
+            )
         except ValueError:
             entry_date = None
 
@@ -36,30 +36,22 @@ def weight():
             flash("Weight date cannot be in the future.", "error")
             return redirect(url_for("weight.weight"))
 
-        existing_entry = WeightEntry.query.filter_by(
-            user_id=current_user.id,
-            entry_date=entry_date
-        ).first()
+        existing_entry = weight_repo.on_date(current_user.id, entry_date)
 
         if existing_entry:
             flash("You already recorded your weight for this date.", "error")
             return redirect(url_for("weight.weight"))
 
         entry = WeightEntry(
-            user_id=current_user.id,
-            weight=weight_value,
-            entry_date=entry_date
+            user_id=current_user.id, weight=weight_value, entry_date=entry_date
         )
 
-        db.session.add(entry)
-        db.session.commit()
+        weight_repo.save(entry)
 
         flash("Weight recorded successfully.", "success")
         return redirect(url_for("weight.weight"))
 
-    entries = WeightEntry.query.filter_by(
-        user_id=current_user.id
-    ).order_by(WeightEntry.entry_date.desc()).all()
+    entries = weight_repo.history(current_user.id)
 
     return render_template("weight.html", entries=entries)
 
@@ -68,10 +60,9 @@ def weight():
 @login_required
 def edit_weight(entry_id):
 
-    entry = WeightEntry.query.filter_by(
-        id=entry_id,
-        user_id=current_user.id
-    ).first_or_404()
+    entry = weight_repo.get_owned(current_user.id, entry_id)
+    if entry is None:
+        abort(404)
 
     weight_value = request.form.get("weight", type=float)
 
@@ -81,7 +72,7 @@ def edit_weight(entry_id):
 
     entry.weight = weight_value
 
-    db.session.commit()
+    weight_repo.save(entry)
 
     flash("Weight updated successfully.", "success")
     return redirect(url_for("weight.weight"))
@@ -91,13 +82,11 @@ def edit_weight(entry_id):
 @login_required
 def delete_weight(entry_id):
 
-    entry = WeightEntry.query.filter_by(
-        id=entry_id,
-        user_id=current_user.id
-    ).first_or_404()
+    entry = weight_repo.get_owned(current_user.id, entry_id)
+    if entry is None:
+        abort(404)
 
-    db.session.delete(entry)
-    db.session.commit()
+    weight_repo.delete(entry)
 
     flash("Weight deleted successfully.", "success")
     return redirect(url_for("weight.weight"))
@@ -107,9 +96,7 @@ def delete_weight(entry_id):
 @login_required
 def weight_progress():
 
-    entries = WeightEntry.query.filter_by(
-        user_id=current_user.id
-    ).order_by(WeightEntry.entry_date.asc()).all()
+    entries = weight_repo.history(current_user.id, newest_first=False)
 
     current_weight = entries[-1].weight if entries else None
     starting_weight = entries[0].weight if entries else None
@@ -125,21 +112,14 @@ def weight_progress():
             progress_percent = 100 if current_weight == target_weight else 0
         else:
             progress_percent = (
-                (current_weight - starting_weight)
-                / (target_weight - starting_weight)
+                (current_weight - starting_weight) / (target_weight - starting_weight)
             ) * 100
 
             progress_percent = max(0, min(100, progress_percent))
 
-    chart_labels = [
-        entry.entry_date.strftime("%Y-%m-%d")
-        for entry in entries
-    ]
+    chart_labels = [entry.entry_date.strftime("%Y-%m-%d") for entry in entries]
 
-    chart_weights = [
-        entry.weight
-        for entry in entries
-    ]
+    chart_weights = [entry.weight for entry in entries]
 
     return render_template(
         "weight_progress.html",
@@ -150,5 +130,5 @@ def weight_progress():
         remaining_weight=remaining_weight,
         progress_percent=progress_percent,
         chart_labels=chart_labels,
-        chart_weights=chart_weights
+        chart_weights=chart_weights,
     )

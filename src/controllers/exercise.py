@@ -1,14 +1,11 @@
-
 from datetime import date
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
-from flask_login import login_required, current_user
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 
-from src import db
 from src.models.exercise import Exercise
-
+from src.repositories.exercise import exercise_repo
 from src.services.exercise_service import get_weekly_exercise_counts
-
 
 exercise_bp = Blueprint("exercise", __name__)
 
@@ -52,7 +49,9 @@ def read_exercise_form():
         return None, "Please enter the exercise name."
     if values["duration_min"] <= 0 or values["duration_min"] > MAX_DURATION_MIN:
         return None, f"Duration must be between 1 and {MAX_DURATION_MIN} minutes."
-    if values["calories"] is not None and (values["calories"] < 0 or values["calories"] > MAX_CALORIES):
+    if values["calories"] is not None and (
+        values["calories"] < 0 or values["calories"] > MAX_CALORIES
+    ):
         return None, f"Calories must be between 0 and {MAX_CALORIES}."
     if values["activity_type"] not in ACTIVITY_TYPES:
         return None, "Please choose a valid activity type."
@@ -65,11 +64,7 @@ def read_exercise_form():
 @exercise_bp.route("/exercises")
 @login_required
 def exercises():
-    entries = (
-        Exercise.query.filter_by(user_id=current_user.id)
-        .order_by(Exercise.entry_date.desc(), Exercise.created_at.desc())
-        .all()
-    )
+    entries = exercise_repo.history(current_user.id)
     return render_template("exercise/index.html", entries=entries, today=date.today())
 
 
@@ -81,8 +76,8 @@ def add_exercise():
     if error:
         flash(error, "error")
     else:
-        db.session.add(Exercise(user_id=current_user.id, **values))
-        db.session.commit()
+        exercise_repo.save(Exercise(user_id=current_user.id, **values))
+
         flash("Exercise logged.", "success")
 
     return redirect(url_for("exercise.exercises"))
@@ -91,11 +86,10 @@ def add_exercise():
 @exercise_bp.route("/exercises/<int:entry_id>/delete", methods=["POST"])
 @login_required
 def delete_exercise(entry_id):
-    entry = db.session.get(Exercise, entry_id)
-    if entry is None or entry.user_id != current_user.id:
+    entry = exercise_repo.get_owned(current_user.id, entry_id)
+    if entry is None:
         abort(404)
-    db.session.delete(entry)
-    db.session.commit()
+    exercise_repo.delete(entry)
     flash("Exercise deleted.", "success")
     return redirect(url_for("exercise.exercises"))
 
@@ -103,8 +97,8 @@ def delete_exercise(entry_id):
 @exercise_bp.route("/exercises/<int:entry_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_exercise(entry_id):
-    entry = db.session.get(Exercise, entry_id)
-    if entry is None or entry.user_id != current_user.id:
+    entry = exercise_repo.get_owned(current_user.id, entry_id)
+    if entry is None:
         abort(404)
 
     if request.method == "GET":
@@ -118,10 +112,9 @@ def edit_exercise(entry_id):
 
     for field, value in values.items():
         setattr(entry, field, value)
-    db.session.commit()
+    exercise_repo.save(entry)
     flash("Exercise updated.", "success")
     return redirect(url_for("exercise.exercises"))
-
 
 
 @exercise_bp.route("/progress/exercise")
