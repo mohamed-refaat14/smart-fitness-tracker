@@ -64,8 +64,17 @@ def read_exercise_form():
 @exercise_bp.route("/exercises")
 @login_required
 def exercises():
-    entries = exercise_repo.history(current_user.id)
-    return render_template("exercise/index.html", entries=entries, today=date.today())
+    activity = request.args.get("type", "")
+    if activity and activity not in ACTIVITY_TYPES:
+        abort(400)
+    entries = exercise_repo.history(current_user.id, activity)
+    return render_template(
+        "exercise/index.html",
+        entries=entries,
+        today=date.today(),
+        activity=activity,
+        types=ACTIVITY_TYPES,
+    )
 
 
 @exercise_bp.route("/exercises/add", methods=["POST"])

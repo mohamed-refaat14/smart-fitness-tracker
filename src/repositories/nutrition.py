@@ -19,8 +19,11 @@ class MealRepository(OwnedRepository):
 class FoodRepository(OwnedRepository):
     model = SavedFood
 
-    def list_for(self, user_id):
-        return self.for_user(user_id).order_by(SavedFood.name, SavedFood.food_id).all()
+    def list_for(self, user_id, search=""):
+        query = self.for_user(user_id)
+        if search:
+            query = query.filter(SavedFood.name.icontains(search, autoescape=True))
+        return query.order_by(SavedFood.name, SavedFood.food_id).all()
 
 
 meal_repo = MealRepository()

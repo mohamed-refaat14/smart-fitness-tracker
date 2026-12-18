@@ -79,8 +79,15 @@
         <h2>History</h2>
         <span class="muted">{{ entries|length }} logged</span>
       </div>
+      <form method="get" style="display:flex; gap: 0.6rem; align-items:center; flex-wrap:wrap; margin:1rem 0">
+        <select name="type" aria-label="Filter exercise history" style="flex:1; min-width:8rem">
+          <option value="">All activities</option>
+          {% for kind in types %}<option value="{{ kind }}" {% if activity == kind %}selected{% endif %}>{{ kind|capitalize }}</option>{% endfor %}
+        </select>
+        <button class="primary" style="width:auto; margin:0">Filter</button>
+      </form>
       {% for e in entries %}{{ entry_row(e, today) }}
-      {% else %}<p class="empty">No exercises logged yet.</p>{% endfor %}
+      {% else %}<p class="empty">{% if activity %}No matching exercises.{% else %}No exercises logged yet.{% endif %}</p>{% endfor %}
     </section>
   </div>
 </div>

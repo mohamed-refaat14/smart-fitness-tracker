@@ -8,6 +8,13 @@ from src.repositories.base import OwnedRepository
 class WaterRepository(OwnedRepository):
     model = WaterEntry
 
+    def history(self, user_id):
+        return (
+            self.for_user(user_id)
+            .order_by(WaterEntry.entry_date.desc(), WaterEntry.id.desc())
+            .all()
+        )
+
     def on_date(self, user_id, day):
         return (
             self.for_user(user_id)
