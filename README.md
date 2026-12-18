@@ -1,76 +1,97 @@
 # Smart Health and Fitness Tracker
 
-CSAI 203 Introduction to Software Engineering - Fall 2026, Zewail City of Science, Technology and Innovation.
+**CSAI 203 · Introduction to Software Engineering · Fall 2026**
+University of Science and Technology, Zewail City
 
-**Team:** Mohamed Refaat (202400359, representative) - Ziad Abdullah (202401525) - Mohamed Ahmed Fayad (202402220) - Belal Fekry (202401330)
+We built this Flask app to track meals, exercise, water and weight in one place. Each user has a private account. The dashboard compares today's intake with personal goals, and the charts show how activity, nutrition and weight change over time.
 
-## What the application does
+## Team
 
-A single-user web application for recording exercise, meals, water intake and body weight, and for following progress against personal goals. Each account keeps its own records; routines and saved foods are private to their owner.
+| Name | Student ID | Main contribution |
+| --- | --- | --- |
+| Mohamed Refaat (team representative) | 202400359 | Meals, saved foods and nutrition charts |
+| Belal Fekry | 202401330 | Accounts, profiles and water tracking |
+| Mohamed Ahmed Fayad | 202402220 | Exercise logs, weekly activity and routines |
+| Ziad Abdullah | 202401525 | Goals, dashboard and weight tracking |
 
-- Accounts, login and profile (FR01-FR03)
-- Goals and target weight (FR04-FR05)
-- Exercise log, corrections and a weekly exercise chart (FR06-FR07, FR14)
-- Meals, saved foods, daily totals and nutrition charts (FR08-FR13)
-- Body weight and weight progress (FR15-FR16)
-- Routines (FR17-FR18)
-- Water intake (FR19-FR20)
-- Dashboard with today's totals and a dark interface that works at 390 px and 1366 px (NFR04)
+## Run locally
 
-The full requirement list is in `docs/CSAI203_SRS_202400359.pdf`.
+Install [uv](https://docs.astral.sh/uv/) and Git. We use Python 3.12. If you downloaded the project ZIP, extract it and open a terminal in the folder containing `pyproject.toml`. Otherwise, clone the repository:
 
-## Technology
-
-Flask with an application factory and Blueprints, SQLAlchemy over SQLite, Flask-Login, Flask-WTF with CSRF protection, Jinja2 templates extending a shared `base.html`, Chart.js for the charts. Dependencies are declared in `pyproject.toml` and locked in `uv.lock`; Python 3.12 is required (`.python-version`).
-
-## Requirements
-
-Either:
-- Python 3.12 and [uv](https://docs.astral.sh/uv/), or
-- Docker with Docker Compose.
-
-## Run it locally
-
-```
-uv sync
-uv run python seed_demo.py        # optional: 20 demo records and the demo account
-uv run flask --app run:app run --debug
+```powershell
+git clone https://github.com/mohamed-refaat14/smart-fitness-tracker.git
+cd smart-fitness-tracker
 ```
 
-Then open http://127.0.0.1:5000. The demo account created by `seed_demo.py` is `demo@example.com` with the password `demo1234`.
+Install the locked dependencies. This creates a local virtual environment in `.venv`.
 
-The SQLite database is created on first start at `instance/fitness.db`.
-
-## Run it with Docker
-
+```powershell
+uv sync --locked
 ```
+
+For the first run, copy [.env.example](.env.example) to `.env` and replace the placeholder with a random key. The following PowerShell commands do this without overwriting an existing `.env`:
+
+```powershell
+if (!(Test-Path .env)) {
+    $key = uv run python -c "import secrets; print(secrets.token_hex(32))"
+    (Get-Content .env.example) -replace '^SECRET_KEY=.*', "SECRET_KEY=$key" | Set-Content .env -Encoding ascii
+}
+```
+
+Start the app from the project folder:
+
+```powershell
+uv run flask --app run:app run
+```
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Register an account, set your goals, then add a meal under **Nutrition** or log an activity under **Exercises**. Open the dashboard to check your totals. Press Ctrl+C in the terminal to stop the server.
+
+The Flask command loads `.env` before the app starts. Keep your key private and reuse it across restarts. Only commit the example file.
+
+## Run with Docker instead
+
+Install Docker with Compose. In the project folder, copy `.env.example` to `.env` if needed and replace the placeholder with a long, random secret. You do not need a local Python installation for this option.
+
+```powershell
 docker compose up --build
 ```
 
-The compose file builds the image from the `Dockerfile`, publishes port 5000 and mounts `./instance` so the database survives a rebuild. Set `SECRET_KEY` in the environment to override the development default.
+Open the same address as above. To stop the container, run `docker compose down` in a second terminal. Compose maps port 5000 and shares the local `instance/` folder. Stop the local Flask server before starting Docker.
 
-## Tests
+## Try the demo data
 
-```
+On a fresh demo database, run **one** of the following commands:
+
+| Setup | Command |
+| --- | --- |
+| Local | `uv run python seed_demo.py` |
+| Running Compose service | `docker compose exec web python seed_demo.py` |
+
+Sign in with `demo@example.com` and `demo1234`. The script creates 8 meals, 6 exercises and 6 weight entries. Running it again replaces the demo account and its meal, exercise and weight history. Use a separate account for your own records.
+
+## Database and tests
+
+Flask-SQLAlchemy creates the SQLite database at `instance/fitness.db` on first run. The [models](src/models/) define the tables. If an older database reports a missing column, back it up before migrating it. Starting the app creates missing tables but does not update existing columns.
+
+After local setup, run the automated tests from the project root:
+
+```powershell
 uv run pytest -q
 ```
 
-The suite holds 28 tests across `tests/test_exercise.py` and `tests/test_nutrition.py`. Each test builds the application against a temporary database, so running it never touches your data.
+## Project files
 
-## Project layout
+| Location | Contents |
+| --- | --- |
+| [src/models](src/models/) | Database tables and relationships |
+| [src/controllers](src/controllers/) | Flask routes grouped by feature |
+| [src/templates](src/templates/) and [src/static](src/static/) | Jinja pages, styles and JavaScript |
+| [src/forms](src/forms/) and [src/services](src/services/) | Input validation, calculations and date handling |
+| [tests](tests/) | Automated tests and manual checks |
+| [deployment](deployment/) | Setup and deployment notes |
 
-```
-src/            application package (models, controllers, services, templates, static)
-tests/          pytest suite
-docs/           SRS and design document
-deployment/     deployment notes and configuration
-Dockerfile      container image
-docker-compose.yml
-pyproject.toml  dependencies and pytest configuration
-run.py          development entry point
-```
+## Documents
 
-## Documentation
-
-- `docs/` - Software Requirements Specification (Phase 2) and Software Design Document (Phase 3)
-- `deployment/README.md` - deployment instructions and configuration
+- [Software Requirements Specification (Phase 2)](docs/CSAI203_SRS_202400359.pdf)
+- [System Design Document (Phase 3)](docs/csai203_phase3_202400359.pdf)
+- [Deployment instructions](deployment/README.md)
