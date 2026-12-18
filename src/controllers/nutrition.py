@@ -6,7 +6,12 @@ from flask_login import current_user, login_required
 from src.forms.nutrition import MealForm, SavedFoodForm
 from src.models.nutrition import MealEntry, SavedFood
 from src.repositories.nutrition import food_repo, meal_repo
-from src.services.nutrition_service import calculate_totals, get_weekly_nutrition
+from src.services.nutrition_service import (
+    calculate_totals,
+    copy_meal,
+    get_weekly_nutrition,
+    weekly_average,
+)
 from src.services.time_service import TimeService
 
 nutrition_bp = Blueprint("nutrition", __name__)
@@ -137,12 +142,14 @@ def saved_foods():
         flash("Food saved.", "success")
         return redirect(url_for("nutrition.saved_foods"))
 
-    foods = food_repo.list_for(current_user.id)
+    search = request.args.get("q", "").strip()
+    foods = food_repo.list_for(current_user.id, search)
 
     return render_template(
         "meals/saved_foods.html",
         form=form,
         foods=foods,
+        search=search,
         editing=None,
     )
 
@@ -253,4 +260,14 @@ def nutrition_chart():
         nutrients=nutrients,
         selected=selected,
         rows=rows,
+        average=weekly_average(rows),
     )
+
+
+@nutrition_bp.post("/meals/<int:meal_id>/duplicate")
+@login_required
+def duplicate_meal(meal_id):
+    meal = get_owned_meal(meal_id)
+    meal_repo.save(copy_meal(meal, TimeService.now_cairo()))
+    flash("Meal copied to today.", "success")
+    return redirect(url_for("nutrition.meals"))

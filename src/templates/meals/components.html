@@ -82,7 +82,13 @@
         {% endfor %}
       </div>
       {% if saved %}<a class="use" href="{{ url_for('nutrition.meal_from_food', food_id=item.food_id) }}">Use as meal →</a>
-      {% elif item.is_incomplete() %}<small class="warning">Incomplete macro information</small>{% endif %}
+      {% else %}
+        {% if item.is_incomplete() %}<small class="warning">Incomplete macro information</small>{% endif %}
+        <form method="post" action="{{ url_for('nutrition.duplicate_meal', meal_id=item.meal_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="use" style="background: transparent; color: var(--green); padding: 0" aria-label="Copy {{ item.name }} to today">Copy to today</button>
+        </form>
+      {% endif %}
     </div>
     <strong>{{ item.calories }} kcal</strong>
     <div class="actions">

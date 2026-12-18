@@ -1,10 +1,11 @@
 from datetime import date, datetime, time, timedelta
 
-from flask import Blueprint, render_template
+from flask import Blueprint, Response, render_template
 from flask_login import current_user, login_required
 
 from src.repositories.nutrition import meal_repo
 from src.repositories.water import water_repo
+from src.services.export import export_csv
 from src.services.nutrition_service import calculate_totals
 from src.services.progress import DailyGoal, progress_percent
 from src.services.time_service import TimeService
@@ -54,4 +55,17 @@ def dashboard():
         ),
         fat_percent=progress_percent(fat, current_user.fat_goal, daily),
         water_percent=progress_percent(water_total, current_user.water_goal_ml, daily),
+    )
+
+
+@dashboard_bp.get("/dashboard/export.csv")
+@login_required
+def download_records():
+    return Response(
+        export_csv(current_user.id),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": "attachment; filename=fitness-records.csv",
+            "Cache-Control": "private, no-store",
+        },
     )

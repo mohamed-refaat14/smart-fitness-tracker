@@ -1,5 +1,6 @@
 from datetime import datetime, time, timedelta
 
+from src.models.nutrition import MealEntry
 from src.repositories.nutrition import meal_repo
 from src.services.time_service import TimeService
 
@@ -48,3 +49,25 @@ def get_weekly_nutrition(user_id):
         )
 
     return days
+
+
+def copy_meal(meal, now):
+    return MealEntry(
+        user_id=meal.user_id,
+        date_time=now,
+        name=meal.name,
+        meal_type=meal.meal_type,
+        calories=meal.calories,
+        protein=meal.protein,
+        carbohydrates=meal.carbohydrates,
+        fat=meal.fat,
+    )
+
+
+def weekly_average(rows):
+    values = [
+        r["value"] for r in rows if r["value"] is not None and not r["incomplete"]
+    ]
+    if not values:
+        return None
+    return round(sum(values) / len(values), 1)

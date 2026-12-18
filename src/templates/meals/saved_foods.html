@@ -9,8 +9,13 @@
     {{ editor(form, 'Save a food', 'Save food', note='Enter values for one serving. This won’t log a meal.') }}
     <section class="card history">
       <h2>Your saved foods</h2>
+      <form class="selector" method="get" style="margin: 1rem 0; flex-wrap: wrap">
+        <input type="search" name="q" value="{{ search }}" aria-label="Search saved foods" placeholder="Search by food name" style="flex: 1; min-width: 9rem">
+        <button class="primary">Search</button>
+        {% if search %}<a href="{{ url_for('nutrition.saved_foods') }}">Clear</a>{% endif %}
+      </form>
       {% for food in foods %}{{ record(food, today, true) }}
-      {% else %}<p class="empty">No saved foods yet. Save a food to reuse it in a meal.</p>{% endfor %}
+      {% else %}<p class="empty">{% if search %}No matching foods.{% else %}No saved foods yet. Save a food to reuse it in a meal.{% endif %}</p>{% endfor %}
     </section>
   </div>
 {% endif %}

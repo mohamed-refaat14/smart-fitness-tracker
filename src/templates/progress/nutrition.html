@@ -16,6 +16,8 @@
     </form>
   </div>
   <p class="muted">Cairo dates · Red bars show incomplete totals. Missing values have no bar.</p>
+  <p><strong>Daily average: {% if average is not none %}{{ average }} {{ "kcal" if selected == "calories" else "g" }}{% else %}—{% endif %}</strong></p>
+  <p class="muted">Last 7 days · Only days with complete entries for this nutrient count.</p>
   <div class="plot"><canvas id="nutrition-chart" aria-label="Seven-day nutrition chart" role="img">See the daily values below.</canvas></div>
 </section>
 <section class="card daily">
