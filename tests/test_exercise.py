@@ -1,9 +1,7 @@
 
 from datetime import date, datetime
-from pathlib import Path
 
 import pytest
-from flask import Flask
 
 from src import create_app, db
 from src.models.exercise import Exercise
@@ -23,13 +21,11 @@ EXERCISE = dict(
 
 
 @pytest.fixture
-def app(tmp_path, monkeypatch):
-    monkeypatch.setattr(Flask, "auto_find_instance_path", lambda self: str(tmp_path))
+def app(monkeypatch):
     monkeypatch.setattr(TimeService, "now_cairo", staticmethod(lambda: NOW))
-    app = create_app()
-    app.config.update(TESTING=True, WTF_CSRF_ENABLED=False)
+    app = create_app("testing")
+    app.config["WTF_CSRF_ENABLED"] = False
     with app.app_context():
-        assert Path(db.engine.url.database) == tmp_path / "fitness.db"
         db.session.add_all(
             [
                 User(
