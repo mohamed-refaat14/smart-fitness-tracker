@@ -5,6 +5,7 @@ from flask_login import current_user, login_required
 
 from src.models.weight import WeightEntry
 from src.repositories.weight import weight_repo
+from src.services.progress import WeightGoal, progress_percent
 
 weight_bp = Blueprint("weight", __name__)
 
@@ -103,19 +104,14 @@ def weight_progress():
     target_weight = current_user.target_weight
 
     remaining_weight = None
-    progress_percent = None
+    percent = None
 
     if current_weight is not None and target_weight is not None:
         remaining_weight = abs(current_weight - target_weight)
 
-        if starting_weight == target_weight:
-            progress_percent = 100 if current_weight == target_weight else 0
-        else:
-            progress_percent = (
-                (current_weight - starting_weight) / (target_weight - starting_weight)
-            ) * 100
-
-            progress_percent = max(0, min(100, progress_percent))
+        percent = progress_percent(
+            current_weight, target_weight, WeightGoal(starting_weight)
+        )
 
     chart_labels = [entry.entry_date.strftime("%Y-%m-%d") for entry in entries]
 
@@ -128,7 +124,7 @@ def weight_progress():
         starting_weight=starting_weight,
         target_weight=target_weight,
         remaining_weight=remaining_weight,
-        progress_percent=progress_percent,
+        progress_percent=percent,
         chart_labels=chart_labels,
         chart_weights=chart_weights,
     )
