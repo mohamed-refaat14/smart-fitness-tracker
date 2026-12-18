@@ -1,8 +1,9 @@
-
 from flask_login import UserMixin
-from werkzeug.security import generate_password_hash, check_password_hash
 
 from src import db
+from src.services.password_adapter import WerkzeugPasswordAdapter
+
+passwords = WerkzeugPasswordAdapter()
 
 
 class User(UserMixin, db.Model):
@@ -21,7 +22,7 @@ class User(UserMixin, db.Model):
     target_weight = db.Column(db.Float, nullable=True)
 
     def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
+        self.password_hash = passwords.hash(password)
 
     def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
+        return passwords.verify(password, self.password_hash)

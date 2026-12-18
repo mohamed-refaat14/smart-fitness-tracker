@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from src.repositories.nutrition import meal_repo
 from src.repositories.water import water_repo
 from src.services.nutrition_service import calculate_totals
+from src.services.progress import DailyGoal, progress_percent
 from src.services.time_service import TimeService
 
 dashboard_bp = Blueprint("dashboard", __name__)
@@ -30,10 +31,7 @@ def dashboard():
 
     water_total = sum(entry.amount_ml for entry in water_entries)
 
-    def calculate_percent(value, goal):
-        if value is None or not goal:
-            return None
-        return min(round(value / goal * 100, 1), 100)
+    daily = DailyGoal()
 
     return render_template(
         "dashboard.html",
@@ -49,9 +47,11 @@ def dashboard():
         carbohydrate_goal=current_user.carbohydrate_goal,
         fat_goal=current_user.fat_goal,
         water_goal=current_user.water_goal_ml,
-        calorie_percent=calculate_percent(calories, current_user.calorie_goal),
-        protein_percent=calculate_percent(protein, current_user.protein_goal),
-        carbs_percent=calculate_percent(carbohydrates, current_user.carbohydrate_goal),
-        fat_percent=calculate_percent(fat, current_user.fat_goal),
-        water_percent=calculate_percent(water_total, current_user.water_goal_ml),
+        calorie_percent=progress_percent(calories, current_user.calorie_goal, daily),
+        protein_percent=progress_percent(protein, current_user.protein_goal, daily),
+        carbs_percent=progress_percent(
+            carbohydrates, current_user.carbohydrate_goal, daily
+        ),
+        fat_percent=progress_percent(fat, current_user.fat_goal, daily),
+        water_percent=progress_percent(water_total, current_user.water_goal_ml, daily),
     )
