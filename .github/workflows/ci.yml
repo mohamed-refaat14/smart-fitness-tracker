@@ -6,25 +6,27 @@ on:
 
 jobs:
   tests:
-    name: Unit tests
+    name: Tests and Coverage
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: uv sync
+        run: uv sync --locked
 
-      - name: Run test suite
-        run: uv run pytest -q
+      - name: Run tests and check coverage
+        run: |
+          uv run pytest -v --cov=src/controllers --cov=src/repositories --cov-report=term-missing --cov-fail-under=80
 
   docker:
     name: Docker build
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -36,11 +38,9 @@ jobs:
           docker run -d --name app -p 5000:5000 smart-fitness-tracker
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:5000/login > /dev/null; then
-              echo "container is serving /login"
               exit 0
             fi
             sleep 2
           done
-          echo "container did not come up"
           docker logs app
           exit 1
